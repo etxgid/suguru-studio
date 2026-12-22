@@ -24,38 +24,6 @@
     </div>
   </header>
 
-  <div id="playToolbar">
-    <div class="toolbar">
-      <label><span data-i="size"></span>
-        <select id="playSizeSelect">
-          <option value="5x5">5 × 5</option><option value="6x6">6 × 6</option><option value="7x7">7 × 7</option>
-          <option value="8x8">8 × 8</option><option value="9x9" selected>9 × 9</option><option value="10x10">10 × 10</option>
-        </select>
-      </label>
-      <label><span data-i="difficulty"></span>
-        <select id="playDiffSelect">
-          <option value="easy" data-i="easy"></option><option value="medium" data-i="medium" selected></option><option value="hard" data-i="hard"></option>
-        </select>
-      </label>
-      <button id="btnNew" class="primary" data-i="newPuzzle"></button>
-      <button id="btnUndo" disabled data-i-title="undoTip"><span data-i="undo"></span></button>
-      <button id="btnRedo" disabled data-i-title="redoTip"><span data-i="redo"></span></button>
-      <button id="btnPrint"><span data-i="print"></span></button>
-    </div>
-    <div class="toolbar">
-      <label><span data-i="inputStyle"></span>
-        <select id="inputOrderSelect"><option value="cell-first" data-i="cellFirst"></option><option value="digit-first" data-i="digitFirst"></option></select>
-      </label>
-      <button id="btnAutoFill" data-i-title="autofillTip"></button>
-      <button id="btnPencilMode" data-i-title="pencilTip"></button>
-      <label><input type="checkbox" id="autoPrune" checked> <span data-i="autoPrune"></span></label>
-      <label><input type="checkbox" id="autoHighlight" checked> <span data-i="autoHighlight"></span></label>
-      <button id="btnHint" data-i-title="hintTip">💡 <span data-i="hint"></span></button>
-      <button id="btnCheck" data-i="check"></button>
-      <button id="btnReset" class="danger" data-i="reset"></button>
-    </div>
-  </div>
-
   <div id="createToolbar" class="toolbar" style="display:none;">
     <label><span data-i="preset"></span>
       <select id="createSizePreset">
@@ -71,7 +39,7 @@
     <button id="btnPlayCustom" class="primary" data-i="playThis"></button>
   </div>
 
-  <p id="modeInstructions" class="hint-text"></p>
+  <p id="modeInstructions" class="hint-text" style="display:none"></p>
 
   <div id="status" class="status info" role="status"></div>
 
@@ -79,17 +47,58 @@
     <div class="board-wrap">
       <div id="gridFrame"><div id="grid" class="grid"></div></div>
       <div id="numpad" class="numpad"></div>
+      <div id="quickRow" class="quick-row">
+        <button id="btnNew" class="primary" data-i-title="newPuzzle" data-i="newShort"></button>
+        <button id="btnUndo" disabled data-i-title="undoTip"><span data-i="undo"></span></button>
+        <button id="btnRedo" disabled data-i-title="redoTip"><span data-i="redo"></span></button>
+        <button id="btnHint" data-i-title="hintTip">💡 <span data-i="hint"></span></button>
+        <button id="btnCheck" data-i-title="check" data-i="checkShort"></button>
+      </div>
     </div>
     <div id="tutor" class="tutor"></div>
   </div>
 
+  <div id="playToolbar" class="drawers">
+    <details class="drawer" id="drSize"><summary data-i="drSize"></summary>
+      <div class="toolbar">
+        <label><span data-i="size"></span>
+          <select id="playSizeSelect">
+            <option value="5x5">5 × 5</option><option value="6x6">6 × 6</option><option value="7x7">7 × 7</option>
+            <option value="8x8">8 × 8</option><option value="9x9" selected>9 × 9</option><option value="10x10">10 × 10</option>
+          </select>
+        </label>
+        <label><span data-i="difficulty"></span>
+          <select id="playDiffSelect">
+            <option value="easy" data-i="easy"></option><option value="medium" data-i="medium" selected></option><option value="hard" data-i="hard"></option>
+          </select>
+        </label>
+      </div>
+    </details>
+    <details class="drawer" id="drSet"><summary data-i="drSet"></summary>
+      <div class="toolbar">
+        <label><span data-i="inputStyle"></span>
+          <select id="inputOrderSelect"><option value="cell-first" data-i="cellFirst"></option><option value="digit-first" data-i="digitFirst"></option></select>
+        </label>
+        <button id="btnAutoFill" data-i-title="autofillTip"></button>
+        <button id="btnPencilMode" data-i-title="pencilTip"></button>
+        <label><input type="checkbox" id="autoPrune" checked> <span data-i="autoPrune"></span></label>
+        <label><input type="checkbox" id="autoHighlight" checked> <span data-i="autoHighlight"></span></label>
+        <button id="btnReset" class="danger" data-i="reset"></button>
+      </div>
+      <p id="modeHelp" class="hint-text"></p>
+    </details>
+  </div>
+
   <div id="toast" class="toast" role="alert"></div>
-  <div class="ver-foot">Version v{{VER}} · build {{STAMP}}</div>
+  <details class="drawer" id="drSave"><summary data-i="drSave"></summary>
+    <div class="toolbar"><button id="btnPrint"><span data-i="print"></span></button></div>
   <div class="save-box">
     <button id="btnExport" data-i="exportCode"></button>
     <input type="text" id="ioCode" data-i-ph="codePh">
     <button id="btnImport" data-i="loadCode"></button>
   </div>
+  </details>
+  <div class="ver-foot">Version v{{VER}} · build {{STAMP}}</div>
 </div>
 <script>
 {{JS}}

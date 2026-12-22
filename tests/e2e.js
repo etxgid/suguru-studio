@@ -43,18 +43,18 @@ const ok = (cond, label, extra) => { checks++; if (!cond) { fails++; console.log
   // ---- candidates always obey the rules (random play, Auto-Fill on/off, undo/redo, hints)
   await p.evaluate(() => {
     window.__bad = (label) => {
-      const { S, isValid } = SG, out = [];
+      const { S, isValid } = SG, out = [], G = S.autoPrune ? S.values : S.givens;
       for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
-        for (const d of S.notes[r][c]) if (S.values[r][c] !== 0 || !isValid(S, S.values, r, c, d)) out.push(`${label}: r${r + 1}c${c + 1} shows ${d}`);
+        for (const d of S.notes[r][c]) if (S.values[r][c] !== 0 || !isValid(S, G, r, c, d)) out.push(`${label}: r${r + 1}c${c + 1} shows ${d}`);
         if (S.autofill && S.values[r][c] === 0) for (let d = 1; d <= S.sizes.get(S.regions[r][c]); d++) {
-          if (isValid(S, S.values, r, c, d) && !S.notes[r][c].has(d) && !S.manualOut.has(`${r},${c},${d}`) && !(S.proven && (S.proven.mask[r * S.cols + c] & (1 << (d - 1))))) out.push(`${label}: r${r + 1}c${c + 1} missing ${d}`);
+          if (isValid(S, G, r, c, d) && !S.notes[r][c].has(d) && !S.manualOut.has(`${r},${c},${d}`) && !(S.autoPrune && S.proven && (S.proven.mask[r * S.cols + c] & (1 << (d - 1))))) out.push(`${label}: r${r + 1}c${c + 1} missing ${d}`);
         }
       }
       return out;
     };
   });
   for (const autoPrune of [false, true]) for (const size of ['5x5', '7x7']) {
-    await p.selectOption('#playSizeSelect', size); await p.waitForTimeout(400);
+    await p.selectOption('#playSizeSelect', size); await p.waitForFunction(() => !SG.S.busy); await p.waitForTimeout(400);
     await S((ap) => { SG.S.autoPrune = ap; if (!SG.S.autofill) SG.toggleAutofill(); }, autoPrune);
     for (let step = 0; step < 40; step++) {
       const act = Math.floor(Math.random() * 8);
@@ -75,6 +75,26 @@ const ok = (cond, label, extra) => { checks++; if (!cond) { fails++; console.log
     }
     await S(() => SG.toggleAutofill());
   }
+  // solving the puzzle must trigger the win flash
+  await S(() => { const { S } = SG; S.values = S.solution.map(r => [...r]); S.complete = false; SG.commit(); });
+  ok(await p.evaluate(() => document.getElementById('grid').classList.contains('win-flash') && document.getElementById('status').classList.contains('win')), 'win flash starts when the puzzle is solved');
+  // Auto-remove off with Auto-Fill on: a placed digit must NOT remove small digits from its neighbours; turning it on again does
+  await p.selectOption('#playSizeSelect', '6x6'); await p.waitForFunction(() => !SG.S.busy); await p.waitForTimeout(400);
+  await S(() => { SG.S.autoPrune = false; if (!SG.S.autofill) SG.toggleAutofill(); });
+  const pr = await S(() => {
+    const { S, applyValue } = SG; let pick = null;
+    for (let r = 0; r < S.rows && !pick; r++) for (let c = 0; c < S.cols && !pick; c++) if (!S.givens[r][c]) {
+      const d = S.solution[r][c];
+      for (let rr = 0; rr < S.rows && !pick; rr++) for (let cc = 0; cc < S.cols; cc++)
+        if (!S.givens[rr][cc] && (rr !== r || cc !== c) && S.regions[rr][cc] === S.regions[r][c] && S.notes[rr][cc].has(d)) { pick = [r, c, d, rr, cc]; break; }
+    }
+    if (!pick) return null;
+    const [r, c, d, rr, cc] = pick; applyValue(r, c, d);
+    const kept = S.notes[rr][cc].has(d); S.autoPrune = true; SG.commit(); const gone = !S.notes[rr][cc].has(d);
+    return { kept, gone };
+  });
+  ok(pr && pr.kept && pr.gone, 'auto-remove off keeps neighbours small digits with Auto-Fill on; on removes them', JSON.stringify(pr));
+  await S(() => SG.toggleAutofill());
 
   // ---- hints: five levels, apply, then continue
   await p.selectOption('#playSizeSelect', '7x7'); await p.waitForTimeout(500);
@@ -132,11 +152,11 @@ const ok = (cond, label, extra) => { checks++; if (!cond) { fails++; console.log
 
   // ---- language
   await p.selectOption('#langSel', 'en'); await p.waitForTimeout(100);
-  ok((await p.innerText('#btnCheck')) === 'Check for Mistakes', 'English switch');
+  ok((await p.innerText('#btnCheck')) === 'Check', 'English switch');
   await p.click('#btnPencilMode'); ok((await p.innerText('#status')).match(/Candidate Mode ON/), 'status text follows language');
   await p.click('#btnPencilMode');
   await p.selectOption('#langSel', 'sv'); await p.waitForTimeout(100);
-  ok((await p.innerText('#btnCheck')) === 'Kontrollera fel', 'Swedish switch');
+  ok((await p.innerText('#btnCheck')) === 'Kolla', 'Swedish switch');
 
   // ---- save code round trip
   const code = await S(() => SG.exportCode());
@@ -170,6 +190,7 @@ const ok = (cond, label, extra) => { checks++; if (!cond) { fails++; console.log
     const mc = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const mp = await mc.newPage(); mp.on('pageerror', e => errs.push(String(e)));
     await mp.goto(file); await mp.waitForTimeout(400);
+    await mp.evaluate(() => document.querySelectorAll('details.drawer').forEach(d => { d.open = true; }));
     for (const size of ['9x9', '10x10']) {
       await mp.selectOption('#playSizeSelect', size); await mp.waitForTimeout(size === '10x10' ? 3500 : 700);
       await mp.click('#btnHint'); await mp.click('#tutor [data-act=more]'); await mp.waitForTimeout(150);

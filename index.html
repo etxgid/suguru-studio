@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tectonic / Suguru Studio v12.0</title>
+<title>Tectonic / Suguru Studio v12.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" href="icons/icon-192.png">
@@ -261,8 +261,8 @@
   .status.win { font-size: 1.1rem; font-weight: 800; padding: 14px; }
   @keyframes statusFlash { 0% { box-shadow: 0 0 0 0 var(--flash, rgba(37,99,235,0.5)); transform: scale(1.02); } 100% { box-shadow: 0 0 0 14px rgba(0,0,0,0); transform: scale(1); } }
   .grid.win-flash { animation: winGlow 0.8s ease-in-out 5; }
-  @keyframes winGlow { 50% { box-shadow: 0 0 0 6px #facc15, 0 0 28px 10px rgba(250,204,21,0.8); } }
-  @media (prefers-reduced-motion: reduce) { .status.flash, .grid.win-flash { animation: none; } }
+  @keyframes winGlow { 50% { box-shadow: inset 0 0 0 7px #facc15, inset 0 0 40px 14px rgba(250,204,21,0.75); filter: brightness(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .status.flash { animation: none; } .grid.win-flash { animation: none; box-shadow: inset 0 0 0 7px #facc15; } }
   button.hint-active, button.hint-active:hover:not(:disabled) { background: #f59e0b; color: #fff; border-color: #d97706; }
   .tutor .hs { margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
   .tutor .hs select { font-size: 0.78rem; padding: 3px 6px; max-width: 100%; }
@@ -282,51 +282,40 @@
   .busy { opacity: 0.6; pointer-events: none; }
   .tabs select { font-weight: 500; }
 
+  /* ---- v12.1 phone layout: quick row under the number pad, drawers below ---- */
+  .quick-row { display: flex; gap: 6px; width: 100%; max-width: 480px; margin-top: 10px; }
+  .quick-row button { flex: 1 1 0; min-width: 0; padding: 10px 4px; white-space: nowrap; }
+  .drawers { margin-top: 6px; }
+  details.drawer { border: 1px solid #cbd5e1; border-radius: 10px; margin: 6px 0; background: #f8fafc; }
+  details.drawer > summary { padding: 11px 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; list-style-position: inside; }
+  details.drawer > .toolbar, details.drawer > .save-box, details.drawer > .hint-text { margin: 0 8px 8px; }
+  details.drawer > .toolbar { background: transparent; border: none; padding: 4px; }
+  @media (max-width: 640px) {
+    .quick-row { gap: 4px; }
+    .quick-row button { padding: 10px 2px; font-size: 0.78rem; }
+    .container header { padding-bottom: 8px; margin-bottom: 8px; }
+  }
+
+  /* v12.2: finer region lines on phones */
+  @media (max-width: 640px) {
+    .grid { border-width: 3px; }
+    .cell.b-top { border-top-width: 2px; } .cell.b-bottom { border-bottom-width: 2px; }
+    .cell.b-left { border-left-width: 2px; } .cell.b-right { border-right-width: 2px; }
+  }
+
 </style>
 </head>
 <body>
 <div id="banner" class="banner" role="status"><span id="bannerText"></span><button id="bannerBtn"></button></div>
 <div class="container">
   <header>
-    <h1>Tectonic / Suguru Studio <small class="ver">v12.0</small></h1>
+    <h1>Tectonic / Suguru Studio <small class="ver">v12.2</small></h1>
     <div class="tabs">
       <label><span data-i="language"></span> <select id="langSel"><option value="sv">Svenska</option><option value="en">English</option></select></label>
       <button id="tabPlay" class="active-tab" data-i="tabPlay"></button>
       <button id="tabCreate" data-i="tabCreate"></button>
     </div>
   </header>
-
-  <div id="playToolbar">
-    <div class="toolbar">
-      <label><span data-i="size"></span>
-        <select id="playSizeSelect">
-          <option value="5x5">5 × 5</option><option value="6x6">6 × 6</option><option value="7x7">7 × 7</option>
-          <option value="8x8">8 × 8</option><option value="9x9" selected>9 × 9</option><option value="10x10">10 × 10</option>
-        </select>
-      </label>
-      <label><span data-i="difficulty"></span>
-        <select id="playDiffSelect">
-          <option value="easy" data-i="easy"></option><option value="medium" data-i="medium" selected></option><option value="hard" data-i="hard"></option>
-        </select>
-      </label>
-      <button id="btnNew" class="primary" data-i="newPuzzle"></button>
-      <button id="btnUndo" disabled data-i-title="undoTip"><span data-i="undo"></span></button>
-      <button id="btnRedo" disabled data-i-title="redoTip"><span data-i="redo"></span></button>
-      <button id="btnPrint"><span data-i="print"></span></button>
-    </div>
-    <div class="toolbar">
-      <label><span data-i="inputStyle"></span>
-        <select id="inputOrderSelect"><option value="cell-first" data-i="cellFirst"></option><option value="digit-first" data-i="digitFirst"></option></select>
-      </label>
-      <button id="btnAutoFill" data-i-title="autofillTip"></button>
-      <button id="btnPencilMode" data-i-title="pencilTip"></button>
-      <label><input type="checkbox" id="autoPrune" checked> <span data-i="autoPrune"></span></label>
-      <label><input type="checkbox" id="autoHighlight" checked> <span data-i="autoHighlight"></span></label>
-      <button id="btnHint" data-i-title="hintTip">💡 <span data-i="hint"></span></button>
-      <button id="btnCheck" data-i="check"></button>
-      <button id="btnReset" class="danger" data-i="reset"></button>
-    </div>
-  </div>
 
   <div id="createToolbar" class="toolbar" style="display:none;">
     <label><span data-i="preset"></span>
@@ -343,7 +332,7 @@
     <button id="btnPlayCustom" class="primary" data-i="playThis"></button>
   </div>
 
-  <p id="modeInstructions" class="hint-text"></p>
+  <p id="modeInstructions" class="hint-text" style="display:none"></p>
 
   <div id="status" class="status info" role="status"></div>
 
@@ -351,17 +340,58 @@
     <div class="board-wrap">
       <div id="gridFrame"><div id="grid" class="grid"></div></div>
       <div id="numpad" class="numpad"></div>
+      <div id="quickRow" class="quick-row">
+        <button id="btnNew" class="primary" data-i-title="newPuzzle" data-i="newShort"></button>
+        <button id="btnUndo" disabled data-i-title="undoTip"><span data-i="undo"></span></button>
+        <button id="btnRedo" disabled data-i-title="redoTip"><span data-i="redo"></span></button>
+        <button id="btnHint" data-i-title="hintTip">💡 <span data-i="hint"></span></button>
+        <button id="btnCheck" data-i-title="check" data-i="checkShort"></button>
+      </div>
     </div>
     <div id="tutor" class="tutor"></div>
   </div>
 
+  <div id="playToolbar" class="drawers">
+    <details class="drawer" id="drSize"><summary data-i="drSize"></summary>
+      <div class="toolbar">
+        <label><span data-i="size"></span>
+          <select id="playSizeSelect">
+            <option value="5x5">5 × 5</option><option value="6x6">6 × 6</option><option value="7x7">7 × 7</option>
+            <option value="8x8">8 × 8</option><option value="9x9" selected>9 × 9</option><option value="10x10">10 × 10</option>
+          </select>
+        </label>
+        <label><span data-i="difficulty"></span>
+          <select id="playDiffSelect">
+            <option value="easy" data-i="easy"></option><option value="medium" data-i="medium" selected></option><option value="hard" data-i="hard"></option>
+          </select>
+        </label>
+      </div>
+    </details>
+    <details class="drawer" id="drSet"><summary data-i="drSet"></summary>
+      <div class="toolbar">
+        <label><span data-i="inputStyle"></span>
+          <select id="inputOrderSelect"><option value="cell-first" data-i="cellFirst"></option><option value="digit-first" data-i="digitFirst"></option></select>
+        </label>
+        <button id="btnAutoFill" data-i-title="autofillTip"></button>
+        <button id="btnPencilMode" data-i-title="pencilTip"></button>
+        <label><input type="checkbox" id="autoPrune" checked> <span data-i="autoPrune"></span></label>
+        <label><input type="checkbox" id="autoHighlight" checked> <span data-i="autoHighlight"></span></label>
+        <button id="btnReset" class="danger" data-i="reset"></button>
+      </div>
+      <p id="modeHelp" class="hint-text"></p>
+    </details>
+  </div>
+
   <div id="toast" class="toast" role="alert"></div>
-  <div class="ver-foot">Version v12.0 · build 2026-12-22 09:00 UTC</div>
+  <details class="drawer" id="drSave"><summary data-i="drSave"></summary>
+    <div class="toolbar"><button id="btnPrint"><span data-i="print"></span></button></div>
   <div class="save-box">
     <button id="btnExport" data-i="exportCode"></button>
     <input type="text" id="ioCode" data-i-ph="codePh">
     <button id="btnImport" data-i="loadCode"></button>
   </div>
+  </details>
+  <div class="ver-foot">Version v12.2 · build 2026-12-22 10:18 UTC</div>
 </div>
 <script>
 /* SuguruEngine: explainable logical solver for Suguru / Tectonic.
@@ -1188,13 +1218,16 @@ function provenMask(m, vals) {
 // ---------- candidates (Auto-Fill) ----------
 function refreshAutofill() {
   const m = SuguruEngine.createModel(S.regions, S.rows, S.cols);
-  const proven = provenMask(m, flatVals());
+  // Auto-remove ON: candidates follow the rules and the player's entries. OFF: they follow the given numbers only,
+  // so the player's own entries never remove a small digit (the player does that by hand).
+  const grid = S.autoPrune ? S.values : S.givens;
+  const proven = S.autoPrune ? provenMask(m, flatVals()) : null;
   for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
     const set = S.notes[r][c]; set.clear();
     if (S.values[r][c] !== 0) continue;
     for (let d = 1; d <= sizeAt(S, r, c); d++) {
-      if (!isValid(S, S.values, r, c, d)) continue;
-      if (S.manualOut.has(r + ',' + c + ',' + d) || (proven[r * S.cols + c] & (1 << (d - 1)))) continue;
+      if (!isValid(S, grid, r, c, d)) continue;
+      if (S.manualOut.has(r + ',' + c + ',' + d) || (proven && (proven[r * S.cols + c] & (1 << (d - 1))))) continue;
       set.add(d);
     }
   }
@@ -1208,7 +1241,7 @@ function snapshot() {
   };
 }
 function restore(sn) {
-  S.values = copy2(sn.values); S.notes = sn.notes.map(row => row.map(a => new Set(a))); S.autofill = sn.autofill;
+  S.values = copy2(sn.values); S.notes = sn.notes.map(row => row.map(a => new Set(a)));
   S.manualOut = new Set(sn.manualOut);
   S.proven = sn.proven ? { key: sn.proven.key, sig: sn.proven.sig.slice(), mask: sn.proven.mask.slice() } : null;
 }
@@ -1223,7 +1256,7 @@ function commit() {
   if (S.mode === 'play') {
     if (S.autofill) refreshAutofill();
     const done = isComplete();
-    if (done && !S.complete) say('win', [], 'ok');
+    if (done && !S.complete) { say('win', [], 'ok'); S.status.fresh = true; }
     S.complete = done;
   }
   paint();
@@ -1367,7 +1400,7 @@ if (typeof window !== 'undefined') {
 const I18N = {
   sv: {
     language: 'Språk:', tabPlay: 'Spela', tabCreate: 'Skapa / Papperspussel', size: 'Storlek:', difficulty: 'Svårighet:',
-    easy: 'Lätt', medium: 'Medel', hard: 'Svår', newPuzzle: 'Nytt slumpat pussel', undo: '↶ Ångra', redo: '↷ Gör om', print: '🖨 Skriv ut',
+    easy: 'Lätt', medium: 'Medel', hard: 'Svår', newPuzzle: 'Nytt slumpat pussel', newShort: 'Nytt', checkShort: 'Kolla', drSize: 'Storlek och svårighet', drSet: 'Inställningar och verktyg', drSave: 'Spara och skriv ut', undo: '↶ Ångra', redo: '↷ Gör om', print: '🖨 Skriv ut',
     undoTip: 'Ångra (Ctrl+Z)', redoTip: 'Gör om (Ctrl+Y)', inputStyle: 'Inmatning:', cellFirst: 'Ruta först (välj ruta → siffra)', digitFirst: 'Siffra först (välj siffra → rutor)',
     autofillOn: 'Autofyll kandidater: PÅ', autofillOff: 'Autofyll kandidater: AV', autofillTip: 'Slå automatiska kandidater på/av',
     pencilOn: '✎ Kandidatläge: PÅ', pencilOff: '✎ Kandidatläge: AV', pencilTip: 'Växla kandidatläge (P)',
@@ -1375,7 +1408,7 @@ const I18N = {
     check: 'Kontrollera fel', reset: 'Återställ drag', preset: 'Förinställning:', custom: 'Eget...', rowsLbl: 'Rader:', colsLbl: 'Kolumner:',
     blankGrid: 'Nytt tomt rutnät', newRegion: '+ Nytt område', playThis: 'Spela detta pussel', exportCode: 'Exportera sparkod', loadCode: 'Läs in kod',
     codePh: 'Klistra in sparkod här för att läsa in ett pussel...', candTip: 'Klicka för att ta bort kandidaten', clearTip: 'Rensa ruta och kandidater',
-    pruneLocked: 'Alltid på när Autofyll kandidater är på. Autofyll håller alla kandidater giltiga.', pruneTip: 'Ta bort en siffra från grannarnas och områdets anteckningar när du sätter den',
+    pruneAf: 'På: dina siffror tar bort små siffror automatiskt. Av: små siffror räknas bara från de givna siffrorna och du tar bort resten själv.', pruneTip: 'Ta bort en siffra från grannarnas och områdets anteckningar när du sätter den',
     instrCreate: 'Välj rutnätets storlek, klicka eller dra över rutor för att rita områden, klicka på <b>+ Nytt område</b> för nästa område och skriv in eventuella startsiffror från ditt papper.',
     instrDigit: '<b>Siffra först:</b> Välj en siffra (1–N eller ⌫) på knappsatsen eller tangentbordet. Ingen ruta ändras förrän du klickar på en ruta. Håll <b>Shift</b> medan du klickar (eller slå på <b>Kandidatläge</b>) för små anteckningar.',
     instrCell: '<b>Ruta först:</b> Klicka på en ruta för att markera den (inget ändras förrän du väljer en siffra) och tryck sedan på <b>1–N</b>. Håll <b>Shift + 1–N</b> (eller tryck <b>P</b>) för små anteckningar.',
@@ -1407,7 +1440,7 @@ const I18N = {
   },
   en: {
     language: 'Language:', tabPlay: 'Play', tabCreate: 'Create / Paper Input', size: 'Size:', difficulty: 'Difficulty:',
-    easy: 'Easy', medium: 'Medium', hard: 'Hard', newPuzzle: 'New Random Puzzle', undo: '↶ Undo', redo: '↷ Redo', print: '🖨 Print',
+    easy: 'Easy', medium: 'Medium', hard: 'Hard', newPuzzle: 'New Random Puzzle', newShort: 'New', checkShort: 'Check', drSize: 'Size and difficulty', drSet: 'Settings and tools', drSave: 'Save and print', undo: '↶ Undo', redo: '↷ Redo', print: '🖨 Print',
     undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)', inputStyle: 'Input Style:', cellFirst: 'Cell First (Select Cell → Digit)', digitFirst: 'Digit First (Select Digit → Cells)',
     autofillOn: 'Auto-Fill Candidates: ON', autofillOff: 'Auto-Fill Candidates: OFF', autofillTip: 'Toggle automatic candidate pencil marks on/off',
     pencilOn: '✎ Candidate Mode: ON', pencilOff: '✎ Candidate Mode: OFF', pencilTip: 'Toggle Candidate Input Mode (P)',
@@ -1415,7 +1448,7 @@ const I18N = {
     check: 'Check for Mistakes', reset: 'Reset Moves', preset: 'Preset:', custom: 'Custom...', rowsLbl: 'Rows:', colsLbl: 'Cols:',
     blankGrid: 'New Blank Grid', newRegion: '+ New Box / Region', playThis: 'Play This Puzzle', exportCode: 'Export Save Code', loadCode: 'Load Code',
     codePh: 'Paste save code here to load a puzzle...', candTip: 'Click to remove this candidate', clearTip: 'Clear cell & candidates',
-    pruneLocked: 'Always on while Auto-Fill Candidates is on. Auto-Fill keeps every candidate valid.', pruneTip: 'Remove a digit from the notes of its region and neighbours when you place it',
+    pruneAf: 'On: your digits remove small digits automatically. Off: small digits come only from the given numbers and you remove the rest yourself.', pruneTip: 'Remove a digit from the notes of its region and neighbours when you place it',
     instrCreate: 'Select your grid size, click or touch-drag across cells to draw boxes/regions, click <b>+ New Box / Region</b> for the next box, and type any starting numbers from your paper copy.',
     instrDigit: '<b>Digit First:</b> Select a digit (1–N or ⌫) on the keypad or keyboard—no cell changes until you click a square. Hold <b>Shift</b> while clicking (or toggle <b>Candidate Mode</b>) to toggle small pencil marks.',
     instrCell: '<b>Cell First:</b> Click a square to select it (nothing changes until you choose a digit), then press/click <b>1–N</b>. Hold <b>Shift + 1–N</b> (or press <b>P</b>) to toggle small pencil marks.',
@@ -1664,7 +1697,7 @@ function paint() {
 function paintChrome() {
   const play = S.mode === 'play';
   $('tabPlay').classList.toggle('active-tab', play); $('tabCreate').classList.toggle('active-tab', !play);
-  $('playToolbar').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
+  $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
   $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);
   const pm = $('btnPencilMode'); pm.textContent = t(S.pencil ? 'pencilOn' : 'pencilOff'); pm.classList.toggle('pencil-active', S.pencil);
@@ -1673,13 +1706,13 @@ function paintChrome() {
   $('playSizeSelect').value = S.size; $('playDiffSelect').value = S.diff; $('inputOrderSelect').value = S.inputOrder;
   $('autoHighlight').checked = S.highlight;
   const cb = $('autoPrune'), label = cb.closest('label');
-  if (S.autofill) { cb.checked = true; cb.disabled = true; label.title = t('pruneLocked'); }
-  else { cb.checked = S.autoPrune; cb.disabled = false; label.title = t('pruneTip'); }
+  cb.checked = S.autoPrune; cb.disabled = false; label.title = t(S.autofill ? 'pruneAf' : 'pruneTip');
   const B = board();
   $('inRows').value = B.rows; $('inCols').value = B.cols;
   const key = play ? (S.inputOrder === 'digit-first' ? 'instrDigit' : 'instrCell') : 'instrCreate';
   const html = t(key).replace(/1–N/g, '1–' + (play ? maxDigit(S) : 9));
-  if ($('modeInstructions').innerHTML !== html) $('modeInstructions').innerHTML = html;
+  if ($('modeInstructions').innerHTML !== html) { $('modeInstructions').innerHTML = html; $('modeHelp').innerHTML = html; }
+  $('modeInstructions').style.display = play ? 'none' : '';
   $('numpad').querySelectorAll('button').forEach(b => {
     const n = +b.dataset.n;
     b.classList.toggle('pencil-num', play && S.pencil && n !== 0);
@@ -2122,7 +2155,7 @@ function wireControls() {
   $('inputOrderSelect').onchange = (e) => changeInputOrder(e.target.value);
   $('btnAutoFill').onclick = toggleAutofill;
   $('btnPencilMode').onclick = togglePencil;
-  $('autoPrune').onchange = (e) => { if (!S.autofill) { S.autoPrune = e.target.checked; scheduleSave(); } };
+  $('autoPrune').onchange = (e) => { S.autoPrune = e.target.checked; if (S.autofill) commit(); else scheduleSave(); };
   $('autoHighlight').onchange = (e) => { S.highlight = e.target.checked; paint(); scheduleSave(); };
   $('btnHint').onclick = toggleHint;
   $('btnCheck').onclick = checkMistakes;
@@ -2172,6 +2205,7 @@ function setupUpdates() {
 function initApp() {
   loadSettings();
   wireControls();
+  if (window.innerWidth > 640) document.querySelectorAll("details.drawer").forEach(d => { d.open = true; });
   applyStaticText();
   if (loadSavedGame()) {
     say('resumed');

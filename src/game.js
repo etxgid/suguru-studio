@@ -71,13 +71,16 @@ function provenMask(m, vals) {
 // ---------- candidates (Auto-Fill) ----------
 function refreshAutofill() {
   const m = SuguruEngine.createModel(S.regions, S.rows, S.cols);
-  const proven = provenMask(m, flatVals());
+  // Auto-remove ON: candidates follow the rules and the player's entries. OFF: they follow the given numbers only,
+  // so the player's own entries never remove a small digit (the player does that by hand).
+  const grid = S.autoPrune ? S.values : S.givens;
+  const proven = S.autoPrune ? provenMask(m, flatVals()) : null;
   for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
     const set = S.notes[r][c]; set.clear();
     if (S.values[r][c] !== 0) continue;
     for (let d = 1; d <= sizeAt(S, r, c); d++) {
-      if (!isValid(S, S.values, r, c, d)) continue;
-      if (S.manualOut.has(r + ',' + c + ',' + d) || (proven[r * S.cols + c] & (1 << (d - 1)))) continue;
+      if (!isValid(S, grid, r, c, d)) continue;
+      if (S.manualOut.has(r + ',' + c + ',' + d) || (proven && (proven[r * S.cols + c] & (1 << (d - 1))))) continue;
       set.add(d);
     }
   }
@@ -91,7 +94,7 @@ function snapshot() {
   };
 }
 function restore(sn) {
-  S.values = copy2(sn.values); S.notes = sn.notes.map(row => row.map(a => new Set(a))); S.autofill = sn.autofill;
+  S.values = copy2(sn.values); S.notes = sn.notes.map(row => row.map(a => new Set(a)));
   S.manualOut = new Set(sn.manualOut);
   S.proven = sn.proven ? { key: sn.proven.key, sig: sn.proven.sig.slice(), mask: sn.proven.mask.slice() } : null;
 }
@@ -106,7 +109,7 @@ function commit() {
   if (S.mode === 'play') {
     if (S.autofill) refreshAutofill();
     const done = isComplete();
-    if (done && !S.complete) say('win', [], 'ok');
+    if (done && !S.complete) { say('win', [], 'ok'); S.status.fresh = true; }
     S.complete = done;
   }
   paint();

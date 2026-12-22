@@ -173,7 +173,7 @@ function paint() {
 function paintChrome() {
   const play = S.mode === 'play';
   $('tabPlay').classList.toggle('active-tab', play); $('tabCreate').classList.toggle('active-tab', !play);
-  $('playToolbar').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
+  $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
   $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);
   const pm = $('btnPencilMode'); pm.textContent = t(S.pencil ? 'pencilOn' : 'pencilOff'); pm.classList.toggle('pencil-active', S.pencil);
@@ -182,13 +182,13 @@ function paintChrome() {
   $('playSizeSelect').value = S.size; $('playDiffSelect').value = S.diff; $('inputOrderSelect').value = S.inputOrder;
   $('autoHighlight').checked = S.highlight;
   const cb = $('autoPrune'), label = cb.closest('label');
-  if (S.autofill) { cb.checked = true; cb.disabled = true; label.title = t('pruneLocked'); }
-  else { cb.checked = S.autoPrune; cb.disabled = false; label.title = t('pruneTip'); }
+  cb.checked = S.autoPrune; cb.disabled = false; label.title = t(S.autofill ? 'pruneAf' : 'pruneTip');
   const B = board();
   $('inRows').value = B.rows; $('inCols').value = B.cols;
   const key = play ? (S.inputOrder === 'digit-first' ? 'instrDigit' : 'instrCell') : 'instrCreate';
   const html = t(key).replace(/1–N/g, '1–' + (play ? maxDigit(S) : 9));
-  if ($('modeInstructions').innerHTML !== html) $('modeInstructions').innerHTML = html;
+  if ($('modeInstructions').innerHTML !== html) { $('modeInstructions').innerHTML = html; $('modeHelp').innerHTML = html; }
+  $('modeInstructions').style.display = play ? 'none' : '';
   $('numpad').querySelectorAll('button').forEach(b => {
     const n = +b.dataset.n;
     b.classList.toggle('pencil-num', play && S.pencil && n !== 0);

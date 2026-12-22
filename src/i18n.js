@@ -2,7 +2,7 @@
 const I18N = {
   sv: {
     language: 'Språk:', tabPlay: 'Spela', tabCreate: 'Skapa / Papperspussel', size: 'Storlek:', difficulty: 'Svårighet:',
-    easy: 'Lätt', medium: 'Medel', hard: 'Svår', newPuzzle: 'Nytt slumpat pussel', undo: '↶ Ångra', redo: '↷ Gör om', print: '🖨 Skriv ut',
+    easy: 'Lätt', medium: 'Medel', hard: 'Svår', newPuzzle: 'Nytt slumpat pussel', newShort: 'Nytt', checkShort: 'Kolla', drSize: 'Storlek och svårighet', drSet: 'Inställningar och verktyg', drSave: 'Spara och skriv ut', undo: '↶ Ångra', redo: '↷ Gör om', print: '🖨 Skriv ut',
     undoTip: 'Ångra (Ctrl+Z)', redoTip: 'Gör om (Ctrl+Y)', inputStyle: 'Inmatning:', cellFirst: 'Ruta först (välj ruta → siffra)', digitFirst: 'Siffra först (välj siffra → rutor)',
     autofillOn: 'Autofyll kandidater: PÅ', autofillOff: 'Autofyll kandidater: AV', autofillTip: 'Slå automatiska kandidater på/av',
     pencilOn: '✎ Kandidatläge: PÅ', pencilOff: '✎ Kandidatläge: AV', pencilTip: 'Växla kandidatläge (P)',
@@ -10,7 +10,7 @@ const I18N = {
     check: 'Kontrollera fel', reset: 'Återställ drag', preset: 'Förinställning:', custom: 'Eget...', rowsLbl: 'Rader:', colsLbl: 'Kolumner:',
     blankGrid: 'Nytt tomt rutnät', newRegion: '+ Nytt område', playThis: 'Spela detta pussel', exportCode: 'Exportera sparkod', loadCode: 'Läs in kod',
     codePh: 'Klistra in sparkod här för att läsa in ett pussel...', candTip: 'Klicka för att ta bort kandidaten', clearTip: 'Rensa ruta och kandidater',
-    pruneLocked: 'Alltid på när Autofyll kandidater är på. Autofyll håller alla kandidater giltiga.', pruneTip: 'Ta bort en siffra från grannarnas och områdets anteckningar när du sätter den',
+    pruneAf: 'På: dina siffror tar bort små siffror automatiskt. Av: små siffror räknas bara från de givna siffrorna och du tar bort resten själv.', pruneTip: 'Ta bort en siffra från grannarnas och områdets anteckningar när du sätter den',
     instrCreate: 'Välj rutnätets storlek, klicka eller dra över rutor för att rita områden, klicka på <b>+ Nytt område</b> för nästa område och skriv in eventuella startsiffror från ditt papper.',
     instrDigit: '<b>Siffra först:</b> Välj en siffra (1–N eller ⌫) på knappsatsen eller tangentbordet. Ingen ruta ändras förrän du klickar på en ruta. Håll <b>Shift</b> medan du klickar (eller slå på <b>Kandidatläge</b>) för små anteckningar.',
     instrCell: '<b>Ruta först:</b> Klicka på en ruta för att markera den (inget ändras förrän du väljer en siffra) och tryck sedan på <b>1–N</b>. Håll <b>Shift + 1–N</b> (eller tryck <b>P</b>) för små anteckningar.',
@@ -42,7 +42,7 @@ const I18N = {
   },
   en: {
     language: 'Language:', tabPlay: 'Play', tabCreate: 'Create / Paper Input', size: 'Size:', difficulty: 'Difficulty:',
-    easy: 'Easy', medium: 'Medium', hard: 'Hard', newPuzzle: 'New Random Puzzle', undo: '↶ Undo', redo: '↷ Redo', print: '🖨 Print',
+    easy: 'Easy', medium: 'Medium', hard: 'Hard', newPuzzle: 'New Random Puzzle', newShort: 'New', checkShort: 'Check', drSize: 'Size and difficulty', drSet: 'Settings and tools', drSave: 'Save and print', undo: '↶ Undo', redo: '↷ Redo', print: '🖨 Print',
     undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)', inputStyle: 'Input Style:', cellFirst: 'Cell First (Select Cell → Digit)', digitFirst: 'Digit First (Select Digit → Cells)',
     autofillOn: 'Auto-Fill Candidates: ON', autofillOff: 'Auto-Fill Candidates: OFF', autofillTip: 'Toggle automatic candidate pencil marks on/off',
     pencilOn: '✎ Candidate Mode: ON', pencilOff: '✎ Candidate Mode: OFF', pencilTip: 'Toggle Candidate Input Mode (P)',
@@ -50,7 +50,7 @@ const I18N = {
     check: 'Check for Mistakes', reset: 'Reset Moves', preset: 'Preset:', custom: 'Custom...', rowsLbl: 'Rows:', colsLbl: 'Cols:',
     blankGrid: 'New Blank Grid', newRegion: '+ New Box / Region', playThis: 'Play This Puzzle', exportCode: 'Export Save Code', loadCode: 'Load Code',
     codePh: 'Paste save code here to load a puzzle...', candTip: 'Click to remove this candidate', clearTip: 'Clear cell & candidates',
-    pruneLocked: 'Always on while Auto-Fill Candidates is on. Auto-Fill keeps every candidate valid.', pruneTip: 'Remove a digit from the notes of its region and neighbours when you place it',
+    pruneAf: 'On: your digits remove small digits automatically. Off: small digits come only from the given numbers and you remove the rest yourself.', pruneTip: 'Remove a digit from the notes of its region and neighbours when you place it',
     instrCreate: 'Select your grid size, click or touch-drag across cells to draw boxes/regions, click <b>+ New Box / Region</b> for the next box, and type any starting numbers from your paper copy.',
     instrDigit: '<b>Digit First:</b> Select a digit (1–N or ⌫) on the keypad or keyboard—no cell changes until you click a square. Hold <b>Shift</b> while clicking (or toggle <b>Candidate Mode</b>) to toggle small pencil marks.',
     instrCell: '<b>Cell First:</b> Click a square to select it (nothing changes until you choose a digit), then press/click <b>1–N</b>. Hold <b>Shift + 1–N</b> (or press <b>P</b>) to toggle small pencil marks.',

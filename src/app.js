@@ -11,7 +11,7 @@ function wireControls() {
   $('inputOrderSelect').onchange = (e) => changeInputOrder(e.target.value);
   $('btnAutoFill').onclick = toggleAutofill;
   $('btnPencilMode').onclick = togglePencil;
-  $('autoPrune').onchange = (e) => { if (!S.autofill) { S.autoPrune = e.target.checked; scheduleSave(); } };
+  $('autoPrune').onchange = (e) => { S.autoPrune = e.target.checked; if (S.autofill) commit(); else scheduleSave(); };
   $('autoHighlight').onchange = (e) => { S.highlight = e.target.checked; paint(); scheduleSave(); };
   $('btnHint').onclick = toggleHint;
   $('btnCheck').onclick = checkMistakes;
@@ -61,6 +61,7 @@ function setupUpdates() {
 function initApp() {
   loadSettings();
   wireControls();
+  if (window.innerWidth > 640) document.querySelectorAll("details.drawer").forEach(d => { d.open = true; });
   applyStaticText();
   if (loadSavedGame()) {
     say('resumed');
