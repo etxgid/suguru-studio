@@ -15,6 +15,7 @@ function wireControls() {
   $('btnPencilMode').onclick = togglePencil;
   $('autoPrune').onchange = (e) => { S.autoPrune = e.target.checked; if (S.autofill) commit(); else scheduleSave(); };
   $('autoHighlight').onchange = (e) => { S.highlight = e.target.checked; paint(); scheduleSave(); };
+  $('errModeSelect').onchange = (e) => { S.errMode = e.target.value; if (S.errMode === 'ask') S.mistakes = null; paint(); scheduleSave(); };
   $('btnHint').onclick = toggleHint;
   $('btnCheck').onclick = checkMistakes;
   $('btnReset').onclick = resetMoves;

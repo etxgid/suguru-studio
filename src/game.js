@@ -6,7 +6,7 @@ const S = {
   lang: 'sv', mode: 'play',
   rows: 9, cols: 9, regions: [], givens: [], values: [], notes: [], solution: null, tier: 'medium',
   selected: null, activeDigit: null, inputOrder: 'cell-first', pencil: false, autofill: false,
-  autoPrune: true, highlight: true, hintStyle: 'advanced', hintCell: null,
+  autoPrune: true, highlight: true, errMode: 'ask', hintStyle: 'advanced', hintCell: null,
   undo: [], redo: [], manualOut: new Set(), proven: null,
   sizes: new Map(), colors: new Map(),
   status: { key: 'ready', args: [], type: 'info' }, mistakes: null, tutor: null, tutorMsg: null,
@@ -211,7 +211,7 @@ function saveNow() {
         autofill: S.autofill, pencil: S.pencil
       }));
     }
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ lang: S.lang, hintStyle: S.hintStyle, inputOrder: S.inputOrder, autoPrune: S.autoPrune, highlight: S.highlight, size: S.size, diff: S.diff }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ lang: S.lang, hintStyle: S.hintStyle, inputOrder: S.inputOrder, autoPrune: S.autoPrune, highlight: S.highlight, errMode: S.errMode, size: S.size, diff: S.diff }));
   } catch (e) { /* private mode or full storage: the game still works, it just won't be remembered */ }
 }
 function loadSettings() {
@@ -223,6 +223,7 @@ function loadSettings() {
     if (s.inputOrder === 'digit-first' || s.inputOrder === 'cell-first') S.inputOrder = s.inputOrder;
     if (typeof s.autoPrune === 'boolean') S.autoPrune = s.autoPrune;
     if (typeof s.highlight === 'boolean') S.highlight = s.highlight;
+    if (s.errMode === 'ask' || s.errMode === 'live') S.errMode = s.errMode;
     if (/^\d+x\d+$/.test(s.size || '')) S.size = s.size;
     if (['easy', 'medium', 'hard'].indexOf(s.diff) >= 0) S.diff = s.diff;
   } catch (e) {}

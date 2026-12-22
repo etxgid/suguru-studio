@@ -113,6 +113,7 @@
   }
   .numpad button { width: 44px; height: 44px; font-size: 1.1rem; padding: 0; }
   .numpad button.too-big { opacity: 0.35; }
+  .numpad button.used:not(.digit-selected) { opacity: 0.4; }
   .numpad button.pencil-num {
     border-color: #0f766e; color: #0f766e; background: #f0fdfa; font-size: 0.95rem;
   }

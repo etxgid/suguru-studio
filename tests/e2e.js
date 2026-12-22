@@ -212,6 +212,34 @@ const ok = (cond, label, extra) => { checks++; if (!cond) { fails++; console.log
   await p.click('#pdClose');
 
   // ---- phone layouts
+  // ---- play helpers: dimmed digits on the pad, errors on request or immediately
+  p = await (async () => { await p.close(); return open(); })();
+  await S(() => { SG.S.errMode = 'ask'; });
+  const helper = await S(() => {
+    const { S } = SG; let pick = null;
+    for (let r = 0; r < S.rows && !pick; r++) for (let c = 0; c < S.cols && !pick; c++) if (!S.givens[r][c]) pick = [r, c];
+    S.selected = { r: pick[0], c: pick[1] }; SG.paint();
+    const dim = [...document.querySelectorAll('#numpad button.used')].map(b => +b.dataset.n).sort();
+    const expect = new Set();
+    for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
+      if (r === pick[0] && c === pick[1]) continue;
+      if (S.regions[r][c] === S.regions[pick[0]][pick[1]] || (Math.abs(r - pick[0]) <= 1 && Math.abs(c - pick[1]) <= 1)) if (S.values[r][c]) expect.add(S.values[r][c]);
+    }
+    return { dim, expect: [...expect].sort(), pick, wrong: [1,2,3,4,5,6].find(n => n !== S.solution[pick[0]][pick[1]]) };
+  });
+  ok(JSON.stringify(helper.dim) === JSON.stringify(helper.expect), 'pad dims exactly the digits used in the area', helper);
+  ok(helper.dim.length > 0, 'at least one digit is dimmed in a real puzzle');
+  const bad = await S((h) => { const { S, applyValue } = SG; applyValue(h.pick[0], h.pick[1], S.solution[h.pick[0]][h.pick[1]] % 6 + 1); SG.paint(); return document.querySelectorAll('#grid .cell.error').length; }, helper);
+  ok(bad === 0, 'errors stay hidden until asked when mode is "ask"');
+  ok(await S(() => { const { applyValue } = SG; return typeof applyValue === 'function'; }), 'applyValue exported');
+  await p.selectOption('#errModeSelect', 'live'); await p.waitForTimeout(100);
+  const live = await S((h) => { const { S, applyValue } = SG; applyValue(h.pick[0], h.pick[1], S.solution[h.pick[0]][h.pick[1]]); SG.paint(); const fixed = document.querySelectorAll('#grid .cell.error').length; applyValue(h.pick[0], h.pick[1], S.solution[h.pick[0]][h.pick[1]] % 6 + 1); SG.paint(); return { fixed, wrong: document.querySelectorAll('#grid .cell.error').length, setting: JSON.parse(localStorage.getItem('suguru.settings') || '{}') }; }, helper);
+  ok(live.fixed === 0 && live.wrong >= 1, 'live mode marks a wrong entry at once and clears when fixed', live);
+  await S(() => SG.saveNow());
+  p = await (async () => { await p.close(); return open(); })();
+  ok(await p.evaluate(() => document.getElementById('errModeSelect').value) === 'live', 'error mode remembered');
+  await S(() => { SG.S.errMode = 'ask'; SG.saveNow(); });
+
   for (const [w, h] of [[320, 640], [360, 740], [412, 915]]) {
     const mc = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const mp = await mc.newPage(); mp.on('pageerror', e => errs.push(String(e)));

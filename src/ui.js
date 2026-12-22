@@ -114,6 +114,10 @@ function paint() {
   const B = board();
   if (S.mistakes && S.mistakes.sig !== valsKey()) S.mistakes = null;
   if (S.tutor && S.tutor.sig !== valsKey()) { S.tutor = null; S.tutorMsg = 'stale'; }
+  if (S.mode === 'play' && S.errMode === 'live') {
+    const m = findMistakes();
+    S.mistakes = m.idx.length ? { sig: valsKey(), idx: m.idx, partners: [...m.partners].filter(j => m.idx.indexOf(j) < 0) } : null;
+  }
   const ov = tutorOverlay();
   const play = S.mode === 'play';
   const hl = play && S.highlight;
@@ -182,7 +186,7 @@ function paintChrome() {
   $('btnHint').classList.toggle('hint-active', !!(S.tutor || S.tutorMsg));
   $('btnHint').disabled = S.busy; $('btnNew').disabled = S.busy;
   $('playSizeSelect').value = S.size; $('playDiffSelect').value = S.diff; $('inputOrderSelect').value = S.inputOrder;
-  $('autoHighlight').checked = S.highlight;
+  $('autoHighlight').checked = S.highlight; $('errModeSelect').value = S.errMode;
   const cb = $('autoPrune'), label = cb.closest('label');
   cb.checked = S.autoPrune; cb.disabled = false; label.title = t(S.autofill ? 'pruneAf' : 'pruneTip');
   const B = board();
@@ -191,11 +195,21 @@ function paintChrome() {
   const html = t(key).replace(/1–N/g, '1–' + (play ? maxDigit(S) : 9));
   if ($('modeInstructions').innerHTML !== html) { $('modeInstructions').innerHTML = html; $('modeHelp').innerHTML = html; }
   $('modeInstructions').style.display = play ? 'none' : '';
+  // digits already used in the selected square's area (its region and the 8 touching squares): dimmed, still pressable
+  const used = new Set();
+  if (play && S.selected) {
+    const B2 = board(), sr = S.selected.r, sc = S.selected.c, reg = B2.regions[sr][sc];
+    for (let r = 0; r < B2.rows; r++) for (let c = 0; c < B2.cols; c++) {
+      if (r === sr && c === sc) continue;
+      if (B2.regions[r][c] === reg || (Math.abs(r - sr) <= 1 && Math.abs(c - sc) <= 1)) { const v = S.values[r][c]; if (v) used.add(v); }
+    }
+  }
   $('numpad').querySelectorAll('button').forEach(b => {
     const n = +b.dataset.n;
     b.classList.toggle('pencil-num', play && S.pencil && n !== 0);
     b.classList.toggle('digit-selected', play && S.inputOrder === 'digit-first' && S.activeDigit === n);
     if (n === 0) b.title = t('clearTip');
+    b.classList.toggle('used', play && n !== 0 && used.has(n));
   });
   // status line
   const st = $('status'), msg = t(S.status.key, ...S.status.args);
@@ -320,7 +334,7 @@ function changeInputOrder(v) {
 }
 
 // Mark wrong entries and say why (rule broken, against which cell). Marks stay until the board changes.
-function checkMistakes() {
+function findMistakes() {
   const judge = uniqueVerified();
   const idx = [], partners = new Set(), parts = [];
   const cn = (i) => t('row') + ' ' + (((i / S.cols) | 0) + 1) + ', ' + t('col') + ' ' + (i % S.cols + 1);
@@ -340,6 +354,10 @@ function checkMistakes() {
     }
     parts.push(cn(i) + ' (' + v + '): ' + (why || t('notSolution')));
   }
+  return { idx, partners, parts };
+}
+function checkMistakes() {
+  const { idx, partners, parts } = findMistakes();
   if (!idx.length) { S.mistakes = null; sayNow('noMistakes', [], 'ok'); return; }
   const shown = parts.slice(0, 3).join('; ') + (parts.length > 3 ? ' …' : '');
   S.mistakes = { sig: valsKey(), idx, partners: [...partners].filter(j => idx.indexOf(j) < 0) };
