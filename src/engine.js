@@ -524,7 +524,7 @@ var SuguruEngine = (function () {
   return {
     createModel: createModel, candidates: candidates, nextStep: nextStep, chooseStep: chooseStep, applyStep: applyStep,
     solveLogically: solveLogically, techLevel: techLevel, isSubset: isSubset, repairAndGrade: repairAndGrade, tierOf: tierOf, findMistake: findMistake, explain: explain,
-    findNakedSingles: findNakedSingles, findHiddenSingles: findHiddenSingles, findNeighbourElims: findNeighbourElims,
+    allSteps: allSteps, findNakedSingles: findNakedSingles, findHiddenSingles: findHiddenSingles, findNeighbourElims: findNeighbourElims,
     TECH_ORDER: TECH_ORDER, bits: bits, touches: touches
   };
 })();

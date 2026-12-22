@@ -1,7 +1,7 @@
 // ===== Texts: Swedish (default) and English. Static markup uses data-i / data-i-title / data-i-ph keys. =====
 const I18N = {
   sv: {
-    language: 'Språk:', tabPlay: 'Spela', tabCreate: 'Skapa / Papperspussel', size: 'Storlek:', difficulty: 'Svårighet:',
+    language: 'Språk:', tabPlay: 'Spela', tabLearn: 'Tekniker', tabCreate: 'Skapa / Papperspussel', size: 'Storlek:', difficulty: 'Svårighet:',
     easy: 'Lätt', medium: 'Medel', hard: 'Svår', newPuzzle: 'Nytt slumpat pussel', newShort: 'Nytt', checkShort: 'Kolla', drSize: 'Storlek och svårighet', drSet: 'Inställningar och verktyg', drSave: 'Spara och skriv ut', undo: '↶ Ångra', redo: '↷ Gör om', print: '🖨 Skriv ut',
     undoTip: 'Ångra (Ctrl+Z)', redoTip: 'Gör om (Ctrl+Y)', inputStyle: 'Inmatning:', cellFirst: 'Ruta först (välj ruta → siffra)', digitFirst: 'Siffra först (välj siffra → rutor)',
     autofillOn: 'Autofyll kandidater: PÅ', autofillOff: 'Autofyll kandidater: AV', autofillTip: 'Slå automatiska kandidater på/av',
@@ -41,7 +41,7 @@ const I18N = {
     confirmNew: 'Du har ett pågående pussel. Vill du börja ett nytt?'
   },
   en: {
-    language: 'Language:', tabPlay: 'Play', tabCreate: 'Create / Paper Input', size: 'Size:', difficulty: 'Difficulty:',
+    language: 'Language:', tabPlay: 'Play', tabLearn: 'Techniques', tabCreate: 'Create / Paper Input', size: 'Size:', difficulty: 'Difficulty:',
     easy: 'Easy', medium: 'Medium', hard: 'Hard', newPuzzle: 'New Random Puzzle', newShort: 'New', checkShort: 'Check', drSize: 'Size and difficulty', drSet: 'Settings and tools', drSave: 'Save and print', undo: '↶ Undo', redo: '↷ Redo', print: '🖨 Print',
     undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)', inputStyle: 'Input Style:', cellFirst: 'Cell First (Select Cell → Digit)', digitFirst: 'Digit First (Select Digit → Cells)',
     autofillOn: 'Auto-Fill Candidates: ON', autofillOff: 'Auto-Fill Candidates: OFF', autofillTip: 'Toggle automatic candidate pencil marks on/off',

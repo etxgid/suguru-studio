@@ -108,7 +108,7 @@ function paintTutorPanel(ov) {
     if (lvl.items.length) html += `<ul>${lvl.items.map(x => `<li>${x}</li>`).join('')}</ul>`;
     if (tu.level >= 3 && tu.ex.card) {
       const c = tu.ex.card;
-      html += `<div class="card"><b class="name">${T.card}: ${c.name}</b><b>${T.when}:</b> ${c.when}<br><b>${T.spot}:</b> ${c.spot}<br><b>${T.why}:</b> ${c.why}</div>`;
+      html += `<div class="card"><b class="name">${T.card}: ${c.name}</b><b>${T.when}:</b> ${c.when}<br><b>${T.spot}:</b> ${c.spot}<br><b>${T.why}:</b> ${c.why}<br><button class="linkbtn" data-act="learn">${LT[S.lang].learnMore}</button></div>`;
     }
     const act = lvl.action;
     html += '<div class="btns">';
@@ -129,7 +129,7 @@ function wireTutor() {
   const panel = $('tutor');
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
-    ({ close: tutorClose, back: tutorBack, more: tutorMore, apply: tutorApply, reveal: revealAnswer })[b.dataset.act]();
+    ({ close: tutorClose, back: tutorBack, more: tutorMore, apply: tutorApply, reveal: revealAnswer, learn: () => openLearn(S.tutor && S.tutor.ex.tech) })[b.dataset.act]();
   });
   panel.addEventListener('change', (e) => { if (e.target.dataset.act === 'style') setHintStyle(e.target.value); });
 }

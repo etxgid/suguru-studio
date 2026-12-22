@@ -172,7 +172,8 @@ function paint() {
 
 function paintChrome() {
   const play = S.mode === 'play';
-  $('tabPlay').classList.toggle('active-tab', play); $('tabCreate').classList.toggle('active-tab', !play);
+  const lrn = typeof LEARN !== 'undefined' && LEARN.open;
+  $('tabPlay').classList.toggle('active-tab', play && !lrn); $('tabCreate').classList.toggle('active-tab', !play && !lrn); $('tabLearn').classList.toggle('active-tab', !!lrn);
   $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
   $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);

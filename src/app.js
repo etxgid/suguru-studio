@@ -1,8 +1,9 @@
 // ===== Start-up and wiring =====
 function wireControls() {
-  $('tabPlay').onclick = backToPlay;
-  $('tabCreate').onclick = () => { enterCreate(); };
-  $('langSel').onchange = (e) => { S.lang = e.target.value === 'en' ? 'en' : 'sv'; applyStaticText(); paint(); scheduleSave(); };
+  $('tabPlay').onclick = () => { closeLearn(); backToPlay(); };
+  $('tabCreate').onclick = () => { closeLearn(); enterCreate(); };
+  $('tabLearn').onclick = () => { if (LEARN.open) closeLearn(); else openLearn(); };
+  $('langSel').onchange = (e) => { S.lang = e.target.value === 'en' ? 'en' : 'sv'; applyStaticText(); paint(); if (LEARN.open) renderLearn(); scheduleSave(); };
   $('playSizeSelect').onchange = (e) => newPuzzle(e.target.value, S.diff);
   $('playDiffSelect').onchange = (e) => newPuzzle(S.size, e.target.value);
   $('btnNew').onclick = () => newPuzzle(S.size, S.diff);

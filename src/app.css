@@ -291,3 +291,30 @@
     .cell.b-top { border-top-width: 2px; } .cell.b-bottom { border-bottom-width: 2px; }
     .cell.b-left { border-left-width: 2px; } .cell.b-right { border-right-width: 2px; }
   }
+
+  /* ---- Technique page ---- */
+  body.learning .play-area, body.learning #playToolbar, body.learning #drSave, body.learning #status, body.learning #createToolbar, body.learning #modeInstructions { display: none !important; }
+  .learn { display: none; }
+  body.learning .learn { display: block; }
+  .learn h2 { margin: 4px 0 8px; }
+  .learn-intro { font-size: 0.92rem; line-height: 1.5; color: #334155; }
+  .learn .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.78rem; color: var(--muted); margin: 8px 0 14px; }
+  .learn .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .learn .legend .note { flex-basis: 100%; }
+  details.tech { border: 1px solid #cbd5e1; border-radius: 10px; margin: 10px 0; background: #fff; }
+  details.tech > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  details.tech[open] > summary { border-bottom: 1px solid #e2e8f0; }
+  .badge { font-style: normal; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+  .badge.easy { background: #dcfce7; color: #166534; } .badge.medium { background: #fef3c7; color: #92400e; } .badge.hard { background: #fee2e2; color: #991b1b; }
+  details.tech .card { margin: 10px 12px; padding: 8px 10px; background: #f8fafc; border-left: 4px solid var(--primary); border-radius: 6px; font-size: 0.88rem; line-height: 1.5; }
+  .ex { margin: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+  .excap { font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  .exrow { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .exside { flex: 1 1 240px; min-width: 0; font-size: 0.9rem; line-height: 1.45; }
+  .exside .lvl-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .exside ul { margin: 6px 0; padding-left: 18px; }
+  .exside .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .mframe { --g: 22px; --gs: 20px; position: relative; padding: var(--g) 0 0 var(--g); display: inline-block; }
+  .mframe .grid { grid-template-columns: repeat(var(--cols, 9), var(--cs, 48px)); }
+  .mframe .cell { cursor: default; }
+  @media (max-width: 640px) { .mframe { --g: 18px; --gs: 16px; } }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tectonic / Suguru Studio v12.3</title>
+<title>Tectonic / Suguru Studio v12.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" href="icons/icon-192.png">
@@ -303,17 +303,45 @@
     .cell.b-left { border-left-width: 2px; } .cell.b-right { border-right-width: 2px; }
   }
 
+  /* ---- Technique page ---- */
+  body.learning .play-area, body.learning #playToolbar, body.learning #drSave, body.learning #status, body.learning #createToolbar, body.learning #modeInstructions { display: none !important; }
+  .learn { display: none; }
+  body.learning .learn { display: block; }
+  .learn h2 { margin: 4px 0 8px; }
+  .learn-intro { font-size: 0.92rem; line-height: 1.5; color: #334155; }
+  .learn .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.78rem; color: var(--muted); margin: 8px 0 14px; }
+  .learn .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .learn .legend .note { flex-basis: 100%; }
+  details.tech { border: 1px solid #cbd5e1; border-radius: 10px; margin: 10px 0; background: #fff; }
+  details.tech > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  details.tech[open] > summary { border-bottom: 1px solid #e2e8f0; }
+  .badge { font-style: normal; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+  .badge.easy { background: #dcfce7; color: #166534; } .badge.medium { background: #fef3c7; color: #92400e; } .badge.hard { background: #fee2e2; color: #991b1b; }
+  details.tech .card { margin: 10px 12px; padding: 8px 10px; background: #f8fafc; border-left: 4px solid var(--primary); border-radius: 6px; font-size: 0.88rem; line-height: 1.5; }
+  .ex { margin: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+  .excap { font-weight: 700; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  .exrow { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .exside { flex: 1 1 240px; min-width: 0; font-size: 0.9rem; line-height: 1.45; }
+  .exside .lvl-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .exside ul { margin: 6px 0; padding-left: 18px; }
+  .exside .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .mframe { --g: 22px; --gs: 20px; position: relative; padding: var(--g) 0 0 var(--g); display: inline-block; }
+  .mframe .grid { grid-template-columns: repeat(var(--cols, 9), var(--cs, 48px)); }
+  .mframe .cell { cursor: default; }
+  @media (max-width: 640px) { .mframe { --g: 18px; --gs: 16px; } }
+
 </style>
 </head>
 <body>
 <div id="banner" class="banner" role="status"><span id="bannerText"></span><button id="bannerBtn"></button></div>
 <div class="container">
   <header>
-    <h1>Tectonic / Suguru Studio <small class="ver">v12.3</small></h1>
+    <h1>Tectonic / Suguru Studio <small class="ver">v12.4</small></h1>
     <div class="tabs">
       <label><span data-i="language"></span> <select id="langSel"><option value="sv">Svenska</option><option value="en">English</option></select></label>
       <button id="tabPlay" class="active-tab" data-i="tabPlay"></button>
       <button id="tabCreate" data-i="tabCreate"></button>
+      <button id="tabLearn" data-i="tabLearn"></button>
     </div>
   </header>
 
@@ -335,6 +363,8 @@
   <p id="modeInstructions" class="hint-text" style="display:none"></p>
 
   <div id="status" class="status info" role="status"></div>
+
+  <div id="learnPage" class="learn"></div>
 
   <div class="play-area">
     <div class="board-wrap">
@@ -391,7 +421,7 @@
     <button id="btnImport" data-i="loadCode"></button>
   </div>
   </details>
-  <div class="ver-foot">Version v12.3 · build 2026-12-22 12:26 UTC</div>
+  <div class="ver-foot">Version v12.4 · build 2026-12-22 12:44 UTC</div>
 </div>
 <script>
 /* SuguruEngine: explainable logical solver for Suguru / Tectonic.
@@ -920,7 +950,7 @@ var SuguruEngine = (function () {
   return {
     createModel: createModel, candidates: candidates, nextStep: nextStep, chooseStep: chooseStep, applyStep: applyStep,
     solveLogically: solveLogically, techLevel: techLevel, isSubset: isSubset, repairAndGrade: repairAndGrade, tierOf: tierOf, findMistake: findMistake, explain: explain,
-    findNakedSingles: findNakedSingles, findHiddenSingles: findHiddenSingles, findNeighbourElims: findNeighbourElims,
+    allSteps: allSteps, findNakedSingles: findNakedSingles, findHiddenSingles: findHiddenSingles, findNeighbourElims: findNeighbourElims,
     TECH_ORDER: TECH_ORDER, bits: bits, touches: touches
   };
 })();
@@ -1542,7 +1572,7 @@ if (typeof window !== 'undefined') {
 // ===== Texts: Swedish (default) and English. Static markup uses data-i / data-i-title / data-i-ph keys. =====
 const I18N = {
   sv: {
-    language: 'Språk:', tabPlay: 'Spela', tabCreate: 'Skapa / Papperspussel', size: 'Storlek:', difficulty: 'Svårighet:',
+    language: 'Språk:', tabPlay: 'Spela', tabLearn: 'Tekniker', tabCreate: 'Skapa / Papperspussel', size: 'Storlek:', difficulty: 'Svårighet:',
     easy: 'Lätt', medium: 'Medel', hard: 'Svår', newPuzzle: 'Nytt slumpat pussel', newShort: 'Nytt', checkShort: 'Kolla', drSize: 'Storlek och svårighet', drSet: 'Inställningar och verktyg', drSave: 'Spara och skriv ut', undo: '↶ Ångra', redo: '↷ Gör om', print: '🖨 Skriv ut',
     undoTip: 'Ångra (Ctrl+Z)', redoTip: 'Gör om (Ctrl+Y)', inputStyle: 'Inmatning:', cellFirst: 'Ruta först (välj ruta → siffra)', digitFirst: 'Siffra först (välj siffra → rutor)',
     autofillOn: 'Autofyll kandidater: PÅ', autofillOff: 'Autofyll kandidater: AV', autofillTip: 'Slå automatiska kandidater på/av',
@@ -1582,7 +1612,7 @@ const I18N = {
     confirmNew: 'Du har ett pågående pussel. Vill du börja ett nytt?'
   },
   en: {
-    language: 'Language:', tabPlay: 'Play', tabCreate: 'Create / Paper Input', size: 'Size:', difficulty: 'Difficulty:',
+    language: 'Language:', tabPlay: 'Play', tabLearn: 'Techniques', tabCreate: 'Create / Paper Input', size: 'Size:', difficulty: 'Difficulty:',
     easy: 'Easy', medium: 'Medium', hard: 'Hard', newPuzzle: 'New Random Puzzle', newShort: 'New', checkShort: 'Check', drSize: 'Size and difficulty', drSet: 'Settings and tools', drSave: 'Save and print', undo: '↶ Undo', redo: '↷ Redo', print: '🖨 Print',
     undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)', inputStyle: 'Input Style:', cellFirst: 'Cell First (Select Cell → Digit)', digitFirst: 'Digit First (Select Digit → Cells)',
     autofillOn: 'Auto-Fill Candidates: ON', autofillOff: 'Auto-Fill Candidates: OFF', autofillTip: 'Toggle automatic candidate pencil marks on/off',
@@ -1839,7 +1869,8 @@ function paint() {
 
 function paintChrome() {
   const play = S.mode === 'play';
-  $('tabPlay').classList.toggle('active-tab', play); $('tabCreate').classList.toggle('active-tab', !play);
+  const lrn = typeof LEARN !== 'undefined' && LEARN.open;
+  $('tabPlay').classList.toggle('active-tab', play && !lrn); $('tabCreate').classList.toggle('active-tab', !play && !lrn); $('tabLearn').classList.toggle('active-tab', !!lrn);
   $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
   $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);
@@ -2171,7 +2202,7 @@ function paintTutorPanel(ov) {
     if (lvl.items.length) html += `<ul>${lvl.items.map(x => `<li>${x}</li>`).join('')}</ul>`;
     if (tu.level >= 3 && tu.ex.card) {
       const c = tu.ex.card;
-      html += `<div class="card"><b class="name">${T.card}: ${c.name}</b><b>${T.when}:</b> ${c.when}<br><b>${T.spot}:</b> ${c.spot}<br><b>${T.why}:</b> ${c.why}</div>`;
+      html += `<div class="card"><b class="name">${T.card}: ${c.name}</b><b>${T.when}:</b> ${c.when}<br><b>${T.spot}:</b> ${c.spot}<br><b>${T.why}:</b> ${c.why}<br><button class="linkbtn" data-act="learn">${LT[S.lang].learnMore}</button></div>`;
     }
     const act = lvl.action;
     html += '<div class="btns">';
@@ -2192,9 +2223,160 @@ function wireTutor() {
   const panel = $('tutor');
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
-    ({ close: tutorClose, back: tutorBack, more: tutorMore, apply: tutorApply, reveal: revealAnswer })[b.dataset.act]();
+    ({ close: tutorClose, back: tutorBack, more: tutorMore, apply: tutorApply, reveal: revealAnswer, learn: () => openLearn(S.tutor && S.tutor.ex.tech) })[b.dataset.act]();
   });
   panel.addEventListener('change', (e) => { if (e.target.dataset.act === 'style') setHintStyle(e.target.value); });
+}
+
+// Generated by tests/make-examples.js. Real positions from generated puzzles, one list per technique.
+const EXAMPLES = {"naked_single":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,1,4,0,5,3,4,0,0,4,1,5,0,0,0,2,4,0,0,0,0,3],"proven":[[6,2],[15,2],[20,2],[22,16]],"ded":{"tech":"naked_single","type":"place","cell":22,"digit":1,"region":4}},{"rows":6,"cols":6,"regions":[[1,1,2,2,2,3],[1,2,2,4,3,3],[5,5,4,4,3,3],[5,5,4,4,6,6],[7,7,7,8,8,6],[7,7,8,8,8,6]],"vals":[2,3,1,4,3,4,1,5,2,5,1,5,2,0,0,0,0,0,0,0,0,0,0,0,5,0,0,3,5,2,1,0,0,2,0,3],"proven":[[16,9],[17,9],[22,4],[23,4],[26,2],[27,2],[28,9],[32,6]],"ded":{"tech":"naked_single","type":"place","cell":26,"digit":4,"region":6}}],"hidden_single":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,1,4,0,5,3,4,0,0,4,1,5,0,0,0,2,4,0,0,0,0,3],"proven":[[6,2],[15,2],[20,2],[22,16]],"ded":{"tech":"hidden_single","type":"place","cell":23,"digit":5,"region":4}},{"rows":6,"cols":6,"regions":[[1,1,2,2,2,3],[1,2,2,4,3,3],[5,5,4,4,3,3],[5,5,4,4,6,6],[7,7,7,8,8,6],[7,7,8,8,8,6]],"vals":[2,3,1,4,3,4,1,5,2,5,1,5,2,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,5,2,1,0,0,0,0,3],"proven":[[16,9],[17,9],[22,4],[23,4],[26,2],[27,2],[28,9],[32,2]],"ded":{"tech":"hidden_single","type":"place","cell":33,"digit":2,"region":7}},{"rows":6,"cols":6,"regions":[[1,1,1,1,1,2],[3,3,4,4,4,2],[3,5,5,4,4,2],[3,5,5,5,6,2],[7,7,8,6,6,2],[7,7,8,8,6,6]],"vals":[2,4,5,0,0,0,0,0,0,4,5,0,0,5,0,1,0,4,0,1,0,4,0,1,0,0,0,5,0,5,1,0,1,0,1,4],"proven":[[4,4],[12,5],[13,7],[14,1],[15,6],[17,6],[18,5],[19,2],[25,1],[26,1]],"ded":{"tech":"hidden_single","type":"place","cell":3,"digit":3,"region":0}}],"neighbour_elim":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,1,4,0,5,3,4,0,0,4,1,5,0,0,0,2,4,0,0,0,0,3],"proven":[[15,2],[20,2]],"ded":{"tech":"neighbour_elim","type":"elim","region":0,"digit":2,"spots":[0,10],"elims":[6]}},{"rows":6,"cols":6,"regions":[[1,1,2,2,2,3],[1,2,2,4,3,3],[5,5,4,4,3,3],[5,5,4,4,6,6],[7,7,7,8,8,6],[7,7,8,8,8,6]],"vals":[2,3,1,4,0,0,1,5,0,0,0,5,2,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,2,1,0,0,0,0,0],"proven":[],"ded":{"tech":"neighbour_elim","type":"elim","region":1,"digit":2,"spots":[4,8],"elims":[9]}}],"naked_pair":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,1,4,0,5,3,4,0,0,4,1,5,0,0,0,2,4,0,0,0,0,3],"proven":[],"ded":{"tech":"naked_pair","type":"elim","size":2,"region":4,"sameRegion":true,"cells":[22,23],"digits":[1,5],"removals":[{"cell":17,"digits":[5]}],"spots":[22,23],"elims":[17]}},{"rows":6,"cols":6,"regions":[[1,1,2,2,2,3],[1,2,2,4,3,3],[5,5,4,4,3,3],[5,5,4,4,6,6],[7,7,7,8,8,6],[7,7,8,8,8,6]],"vals":[2,3,1,4,3,4,1,5,2,5,0,5,2,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,5,2,1,0,0,0,0,3],"proven":[[16,9],[17,9],[22,4],[23,4],[26,2],[27,2],[28,9]],"ded":{"tech":"naked_pair","type":"elim","size":2,"region":2,"sameRegion":true,"cells":[16,17],"digits":[2,3],"removals":[{"cell":10,"digits":[2]}],"spots":[16,17],"elims":[10]}}],"hidden_pair":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,1,4,0,5,3,4,0,0,4,1,5,0,0,0,2,0,0,0,0,0,3],"proven":[],"ded":{"tech":"hidden_pair","type":"elim","size":2,"region":4,"sameRegion":true,"cells":[22,23],"digits":[1,5],"removals":[{"cell":22,"digits":[4]},{"cell":23,"digits":[4]}],"spots":[22,23],"elims":[22,23]}},{"rows":6,"cols":6,"regions":[[1,1,2,2,2,3],[1,2,2,4,3,3],[5,5,4,4,3,3],[5,5,4,4,6,6],[7,7,7,8,8,6],[7,7,8,8,8,6]],"vals":[2,3,1,4,3,4,1,5,2,5,1,5,2,0,0,0,0,0,0,0,0,0,0,0,5,0,4,3,5,2,1,0,1,2,0,3],"proven":[[16,9],[17,9],[22,4],[23,4],[26,2],[27,2],[28,9],[32,6]],"ded":{"tech":"hidden_pair","type":"elim","size":2,"region":3,"sameRegion":true,"cells":[14,15],"digits":[3,4],"removals":[{"cell":14,"digits":[1]}],"spots":[14,15],"elims":[14]}}],"naked_triple":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,1,4,0,5,3,4,0,0,4,1,5,0,0,0,2,4,0,0,0,0,3],"proven":[[15,2],[20,2]],"ded":{"tech":"naked_triple","type":"elim","size":3,"region":3,"sameRegion":true,"cells":[16,17,21],"digits":[2,3,5],"removals":[{"cell":22,"digits":[5]}],"spots":[16,17,21],"elims":[22]}},{"rows":6,"cols":6,"regions":[[1,1,2,2,2,3],[1,2,2,4,3,3],[5,5,4,4,3,3],[5,5,4,4,6,6],[7,7,7,8,8,6],[7,7,8,8,8,6]],"vals":[2,3,1,4,3,4,1,5,2,5,1,5,2,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,5,2,1,0,0,0,0,3],"proven":[[16,9],[17,9],[22,4],[23,4],[26,2],[27,2],[28,9],[32,2]],"ded":{"tech":"naked_triple","type":"elim","size":3,"region":6,"sameRegion":false,"cells":[26,27,32],"digits":[1,3,4],"removals":[{"cell":33,"digits":[1,3,4]}],"spots":[26,27,32],"elims":[33]}}],"hidden_triple":[{"rows":5,"cols":5,"regions":[[1,2,2,3,3],[1,2,2,3,3],[1,2,4,4,3],[1,4,4,5,5],[1,4,5,5,5]],"vals":[0,0,4,2,0,4,0,5,3,4,0,0,0,1,0,0,0,0,2,0,0,0,0,0,3],"proven":[],"ded":{"tech":"hidden_triple","type":"elim","size":3,"region":3,"sameRegion":true,"cells":[16,17,21],"digits":[2,3,5],"removals":[{"cell":16,"digits":[4]},{"cell":17,"digits":[4]},{"cell":21,"digits":[4]}],"spots":[16,17,21],"elims":[16,17,21]}},{"rows":6,"cols":6,"regions":[[1,1,1,1,1,2],[3,3,4,4,4,2],[3,5,5,4,4,2],[3,5,5,5,6,2],[7,7,8,6,6,2],[7,7,8,8,6,6]],"vals":[2,4,5,0,0,0,0,0,0,4,5,0,0,0,0,0,0,0,0,0,0,4,0,1,0,0,0,5,0,5,0,0,0,0,1,4],"proven":[[13,7],[19,2]],"ded":{"tech":"hidden_triple","type":"elim","size":3,"region":4,"sameRegion":true,"cells":[14,19,20],"digits":[1,2,3],"removals":[{"cell":14,"digits":[5]},{"cell":19,"digits":[5]}],"spots":[14,19,20],"elims":[14,19]}}]};
+
+// ===== Technique page: teaches each technique the solver knows, with real examples. Never touches the game state S. =====
+const LEARN = { open: false, lvl: {} };
+const LT = {
+  sv: {
+    title: 'Tekniker', back: '◂ Tillbaka', next: 'Nästa ▸', again: '↺ Från början', step: 'Steg',
+    intro: 'Här är teknikerna som hjälpen i spelet använder, från lättast till svårast. Varje teknik har en kort förklaring och riktiga exempel ur pussel som spelet har skapat. Tryck på <b>Nästa</b> under ett exempel för att följa resonemanget steg för steg. Ditt pågående spel finns kvar när du går tillbaka.',
+    ex: 'Exempel', size: 'rutnät', when: 'När den används', spot: 'Så känner du igen den', why: 'Varför den fungerar',
+    noex: 'Inget exempel just nu.', tryit: 'Öva i spelet', tryTip: 'Tryck på Hint när du kör fast. Hjälpen nämner tekniken vid namn.',
+    lv: { easy: 'Lätt', medium: 'Medel', hard: 'Svår' },
+    notes: 'Små siffror är kandidater: siffror som ännu kan stå i rutan. Röda överstrukna siffror kan strykas. Gröna siffror är svaret.',
+    lg: [['focus', 'rgba(251,191,36,0.4)', 'Område'], ['look', '#f59e0b', 'Titta här'], ['cause', '#2563eb', 'Relevant'], ['blocked', '#94a3b8', 'Blockerad'], ['answer', '#22c55e', 'Svar'], ['elim', '#ef4444', 'Stryk']],
+    learnMore: 'Läs om tekniken ▸'
+  },
+  en: {
+    title: 'Techniques', back: '◂ Back', next: 'Next ▸', again: '↺ From the start', step: 'Step',
+    intro: 'These are the techniques the game\'s hints use, from easiest to hardest. Each has a short explanation and real examples from puzzles the game made. Press <b>Next</b> under an example to follow the reasoning step by step. Your game in progress is still there when you go back.',
+    ex: 'Example', size: 'grid', when: 'When to use it', spot: 'How to spot it', why: 'Why it works',
+    noex: 'No example right now.', tryit: 'Practise in the game', tryTip: 'Press Hint when you get stuck. The hint names the technique.',
+    lv: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+    notes: 'Small digits are candidates: digits that can still go in the cell. Red struck-through digits can be removed. Green digits are the answer.',
+    lg: [['focus', 'rgba(251,191,36,0.4)', 'Region'], ['look', '#f59e0b', 'Look here'], ['cause', '#2563eb', 'Relevant'], ['blocked', '#94a3b8', 'Blocked'], ['answer', '#22c55e', 'Answer'], ['elim', '#ef4444', 'Remove']],
+    learnMore: 'Learn this technique ▸'
+  }
+};
+const LEARN_TECHS = [['naked_single', 'easy'], ['hidden_single', 'easy'], ['neighbour_elim', 'medium'], ['naked_pair', 'hard'], ['hidden_pair', 'hard'], ['naked_triple', 'hard'], ['hidden_triple', 'hard']];
+
+function exampleModel(e) {
+  const m = SuguruEngine.createModel(e.regions, e.rows, e.cols);
+  const vals = Int8Array.from(e.vals), proven = new Uint16Array(m.n);
+  e.proven.forEach(([i, v]) => { proven[i] = v; });
+  const cand = SuguruEngine.candidates(m, vals, proven);
+  return { m, vals, cand, ex: SuguruEngine.explain(m, vals, cand, e.ded, S.lang) };
+}
+
+// One board with the marks of explanation level `li` (0-based), drawn with the same classes as the game board.
+function miniBoard(e, mod, li) {
+  const { m, vals, cand, ex } = mod, lvl = ex.levels[li], mk = lvl.marks;
+  const B = { rows: e.rows, cols: e.cols, regions: e.regions }; deriveRegions(B);
+  const cs = Math.max(30, Math.min(48, Math.floor(((Math.min(window.innerWidth, 700)) - 90) / e.cols)));
+  const frame = document.createElement('div'); frame.className = 'mframe'; frame.style.setProperty('--cs', cs + 'px');
+  const grid = document.createElement('div'); grid.className = 'grid'; grid.style.setProperty('--cols', e.cols);
+  const cls = new Map(), fset = new Set(mk.focus || []);
+  const add = (i, c) => cls.set(i, (cls.get(i) || '') + ' ' + c);
+  ['answer', 'elim', 'blocked', 'focus'].forEach(k => (mk[k] || []).forEach(i => add(i, 'to-' + k)));
+  ['look', 'cause', 'ring'].forEach(k => (mk[k] || []).forEach(i => add(i, 'ol-' + k)));
+  const hotR = new Set(), hotC = new Set();
+  ['look', 'answer', 'elim'].forEach(k => (mk[k] || []).forEach(i => { hotR.add((i / e.cols) | 0); hotC.add(i % e.cols); }));
+  for (let r = 0; r < e.rows; r++) for (let c = 0; c < e.cols; c++) {
+    const i = r * e.cols + c, id = e.regions[r][c], el = document.createElement('div');
+    let b = '';
+    if (r > 0 && e.regions[r - 1][c] !== id) b += ' b-top';
+    if (r < e.rows - 1 && e.regions[r + 1][c] !== id) b += ' b-bottom';
+    if (c > 0 && e.regions[r][c - 1] !== id) b += ' b-left';
+    if (c < e.cols - 1 && e.regions[r][c + 1] !== id) b += ' b-right';
+    el.className = 'cell' + b + (vals[i] ? ' given' : '') + (cls.get(i) || '');
+    el.style.backgroundColor = PALETTE[B.colors.get(id)];
+    if (fset.has(i)) {
+      const sh = [], out = (rr, cc) => rr < 0 || cc < 0 || rr >= e.rows || cc >= e.cols || !fset.has(rr * e.cols + cc);
+      if (out(r - 1, c)) sh.push('inset 0 4px 0 0 #d97706'); if (out(r + 1, c)) sh.push('inset 0 -4px 0 0 #d97706');
+      if (out(r, c - 1)) sh.push('inset 4px 0 0 0 #d97706'); if (out(r, c + 1)) sh.push('inset -4px 0 0 0 #d97706');
+      el.style.boxShadow = sh.join(',');
+    }
+    const v = document.createElement('span'); v.className = 'val'; v.textContent = vals[i] || ''; el.appendChild(v);
+    if (!vals[i] && lvl.cands.indexOf(i) >= 0) {
+      const size = m.size[m.regionOf[i]], wrap = document.createElement('div'); wrap.className = 'candidates tut';
+      for (let n = 1; n <= 9; n++) {
+        const s = document.createElement('span');
+        const keep = n <= size && (cand[i] & (1 << (n - 1))), struck = (lvl.strike[i] || []).indexOf(n) >= 0, isKey = (lvl.key[i] || []).indexOf(n) >= 0;
+        if (struck) { s.textContent = n; s.className = 'ts'; } else if (keep) { s.textContent = n; s.className = isKey ? 'tk tk-key' : 'tk'; }
+        wrap.appendChild(s);
+      }
+      el.appendChild(wrap);
+    }
+    grid.appendChild(el);
+  }
+  frame.appendChild(grid);
+  for (let c = 0; c < e.cols; c++) {
+    const q = document.createElement('div'); q.className = 'coord' + (hotC.has(c) ? ' hot' : ''); q.textContent = c + 1; q.style.top = '0px';
+    q.style.left = `calc(var(--g) + 4px + ${c} * var(--cs) + var(--cs) / 2 - var(--gs) / 2)`; frame.appendChild(q);
+  }
+  for (let r = 0; r < e.rows; r++) {
+    const q = document.createElement('div'); q.className = 'coord' + (hotR.has(r) ? ' hot' : ''); q.textContent = r + 1; q.style.left = '0px';
+    q.style.top = `calc(var(--g) + 4px + ${r} * var(--cs) + var(--cs) / 2 - var(--gs) / 2)`; frame.appendChild(q);
+  }
+  return frame;
+}
+
+function renderExample(tech, k, host) {
+  const e = EXAMPLES[tech][k], key = tech + k, T = LT[S.lang];
+  const mod = exampleModel(e);
+  const li = Math.max(1, Math.min(4, LEARN.lvl[key] || 1));      // level 1 (the nudge) is skipped; we start at "where to look"
+  const lvl = mod.ex.levels[li];
+  host.innerHTML = '';
+  const cap = document.createElement('div'); cap.className = 'excap'; cap.textContent = `${T.ex} ${k + 1} · ${e.rows}×${e.cols}`; host.appendChild(cap);
+  const row = document.createElement('div'); row.className = 'exrow';
+  row.appendChild(miniBoard(e, mod, li));
+  const side = document.createElement('div'); side.className = 'exside';
+  side.innerHTML = `<div class="lvl-title">${T.step} ${li}/4: ${mod.ex.titles[li]}</div><div class="body">${lvl.body}</div>` + (lvl.items.length ? `<ul>${lvl.items.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
+  const btns = document.createElement('div'); btns.className = 'btns';
+  const mk = (txt, fn, primary) => { const b = document.createElement('button'); b.textContent = txt; if (primary) b.className = 'primary'; b.onclick = fn; btns.appendChild(b); };
+  if (li > 1) mk(T.back, () => { LEARN.lvl[key] = li - 1; renderExample(tech, k, host); });
+  if (li < 4) mk(T.next, () => { LEARN.lvl[key] = li + 1; renderExample(tech, k, host); }, true);
+  else mk(T.again, () => { LEARN.lvl[key] = 1; renderExample(tech, k, host); });
+  side.appendChild(btns); row.appendChild(side); host.appendChild(row);
+}
+
+function renderLearn() {
+  const page = $('learnPage'), T = LT[S.lang];
+  const openId = LEARN.focus || (page.querySelector('details[open]') || {}).id;
+  page.innerHTML = '';
+  const h = document.createElement('h2'); h.textContent = T.title; page.appendChild(h);
+  const p = document.createElement('p'); p.className = 'learn-intro'; p.innerHTML = T.intro; page.appendChild(p);
+  const lg = document.createElement('div'); lg.className = 'legend learn-legend';
+  lg.innerHTML = T.lg.map(([, col, name]) => `<span><i style="background:${col}"></i>${name}</span>`).join('') + `<span class="note">${T.notes}</span>`; page.appendChild(lg);
+  LEARN_TECHS.forEach(([tech, tier]) => {
+    const exs = EXAMPLES[tech] || [];
+    const det = document.createElement('details'); det.className = 'tech'; det.id = 'tech-' + tech;
+    if (openId === 'tech-' + tech) det.open = true;
+    const card = exs.length ? exampleModel(exs[0]).ex.card : null;
+    if (!card) return;
+    const sm = document.createElement('summary'); sm.innerHTML = `<span>${card.name}</span><em class="badge ${tier}">${T.lv[tier]}</em>`; det.appendChild(sm);
+    const cd = document.createElement('div'); cd.className = 'card';
+    cd.innerHTML = `<b>${T.when}:</b> ${card.when}<br><b>${T.spot}:</b> ${card.spot}<br><b>${T.why}:</b> ${card.why}`; det.appendChild(cd);
+    const filled = new Set();
+    const fill = () => exs.forEach((_, k) => { if (filled.has(k)) return; filled.add(k); renderExample(tech, k, det.querySelector('.ex' + k)); });
+    exs.forEach((_, k) => { const host = document.createElement('div'); host.className = 'ex ex' + k; det.appendChild(host); });
+    if (!exs.length) { const n = document.createElement('p'); n.textContent = T.noex; det.appendChild(n); }
+    det.addEventListener('toggle', () => { if (det.open) fill(); });
+    page.appendChild(det);
+    if (det.open) fill();
+  });
+  const tip = document.createElement('p'); tip.className = 'learn-intro'; tip.textContent = T.tryTip; page.appendChild(tip);
+  const go = document.createElement('button'); go.className = 'primary'; go.textContent = T.tryit; go.onclick = () => { closeLearn(); }; page.appendChild(go);
+  LEARN.focus = null;
+}
+function openLearn(tech) {
+  LEARN.open = true; if (tech) LEARN.focus = 'tech-' + tech;
+  if (!LEARN.focus) LEARN.focus = 'tech-naked_single';
+  document.body.classList.add('learning');
+  renderLearn(); paintChrome();
+  const t = tech && $('tech-' + tech); window.scrollTo(0, t ? t.getBoundingClientRect().top + window.scrollY - 70 : 0);
+}
+function closeLearn() {
+  if (!LEARN.open) return;
+  LEARN.open = false; document.body.classList.remove('learning'); paintChrome();
+  requestAnimationFrame(() => { fitBoard(); paint(); });
 }
 
 // ===== Printing: 6 puzzles per A4 page (2 columns x 3 rows) =====
@@ -2289,9 +2471,10 @@ async function buildPrintSheet() {
 
 // ===== Start-up and wiring =====
 function wireControls() {
-  $('tabPlay').onclick = backToPlay;
-  $('tabCreate').onclick = () => { enterCreate(); };
-  $('langSel').onchange = (e) => { S.lang = e.target.value === 'en' ? 'en' : 'sv'; applyStaticText(); paint(); scheduleSave(); };
+  $('tabPlay').onclick = () => { closeLearn(); backToPlay(); };
+  $('tabCreate').onclick = () => { closeLearn(); enterCreate(); };
+  $('tabLearn').onclick = () => { if (LEARN.open) closeLearn(); else openLearn(); };
+  $('langSel').onchange = (e) => { S.lang = e.target.value === 'en' ? 'en' : 'sv'; applyStaticText(); paint(); if (LEARN.open) renderLearn(); scheduleSave(); };
   $('playSizeSelect').onchange = (e) => newPuzzle(e.target.value, S.diff);
   $('playDiffSelect').onchange = (e) => newPuzzle(S.size, e.target.value);
   $('btnNew').onclick = () => newPuzzle(S.size, S.diff);
