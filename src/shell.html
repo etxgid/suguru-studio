@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tectonic / Suguru Studio v{{VER}}</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="banner" class="banner" role="status"><span id="bannerText"></span><button id="bannerBtn"></button></div>
+<div class="container">
+  <header>
+    <h1>Tectonic / Suguru Studio <small class="ver">v{{VER}}</small></h1>
+    <div class="tabs">
+      <label><span data-i="language"></span> <select id="langSel"><option value="sv">Svenska</option><option value="en">English</option></select></label>
+      <button id="tabPlay" class="active-tab" data-i="tabPlay"></button>
+      <button id="tabCreate" data-i="tabCreate"></button>
+    </div>
+  </header>
+
+  <div id="playToolbar">
+    <div class="toolbar">
+      <label><span data-i="size"></span>
+        <select id="playSizeSelect">
+          <option value="5x5">5 × 5</option><option value="6x6">6 × 6</option><option value="7x7">7 × 7</option>
+          <option value="8x8">8 × 8</option><option value="9x9" selected>9 × 9</option><option value="10x10">10 × 10</option>
+        </select>
+      </label>
+      <label><span data-i="difficulty"></span>
+        <select id="playDiffSelect">
+          <option value="easy" data-i="easy"></option><option value="medium" data-i="medium" selected></option><option value="hard" data-i="hard"></option>
+        </select>
+      </label>
+      <button id="btnNew" class="primary" data-i="newPuzzle"></button>
+      <button id="btnUndo" disabled data-i-title="undoTip"><span data-i="undo"></span></button>
+      <button id="btnRedo" disabled data-i-title="redoTip"><span data-i="redo"></span></button>
+      <button id="btnPrint"><span data-i="print"></span></button>
+    </div>
+    <div class="toolbar">
+      <label><span data-i="inputStyle"></span>
+        <select id="inputOrderSelect"><option value="cell-first" data-i="cellFirst"></option><option value="digit-first" data-i="digitFirst"></option></select>
+      </label>
+      <button id="btnAutoFill" data-i-title="autofillTip"></button>
+      <button id="btnPencilMode" data-i-title="pencilTip"></button>
+      <label><input type="checkbox" id="autoPrune" checked> <span data-i="autoPrune"></span></label>
+      <label><input type="checkbox" id="autoHighlight" checked> <span data-i="autoHighlight"></span></label>
+      <button id="btnHint" data-i-title="hintTip">💡 <span data-i="hint"></span></button>
+      <button id="btnCheck" data-i="check"></button>
+      <button id="btnReset" class="danger" data-i="reset"></button>
+    </div>
+  </div>
+
+  <div id="createToolbar" class="toolbar" style="display:none;">
+    <label><span data-i="preset"></span>
+      <select id="createSizePreset">
+        <option value="5x5">5 × 5</option><option value="6x6">6 × 6</option><option value="7x7">7 × 7</option>
+        <option value="8x8">8 × 8</option><option value="9x9" selected>9 × 9</option><option value="10x10">10 × 10</option>
+        <option value="custom" data-i="custom"></option>
+      </select>
+    </label>
+    <label><span data-i="rowsLbl"></span> <input type="number" id="inRows" value="9" min="3" max="15"></label>
+    <label><span data-i="colsLbl"></span> <input type="number" id="inCols" value="9" min="3" max="15"></label>
+    <button id="btnBlank" data-i="blankGrid"></button>
+    <button id="btnRegion" data-i="newRegion"></button>
+    <button id="btnPlayCustom" class="primary" data-i="playThis"></button>
+  </div>
+
+  <p id="modeInstructions" class="hint-text"></p>
+
+  <div id="status" class="status info" role="status"></div>
+
+  <div class="play-area">
+    <div class="board-wrap">
+      <div id="gridFrame"><div id="grid" class="grid"></div></div>
+      <div id="numpad" class="numpad"></div>
+    </div>
+    <div id="tutor" class="tutor"></div>
+  </div>
+
+  <div id="toast" class="toast" role="alert"></div>
+  <div class="ver-foot">Version v{{VER}} · build {{STAMP}}</div>
+  <div class="save-box">
+    <button id="btnExport" data-i="exportCode"></button>
+    <input type="text" id="ioCode" data-i-ph="codePh">
+    <button id="btnImport" data-i="loadCode"></button>
+  </div>
+</div>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
