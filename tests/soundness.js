@@ -28,8 +28,11 @@ function check(label, p) {
     if (ded.type === 'place') {
       if (sol[ded.cell] !== ded.digit) { console.log('UNSOUND place', label, ded); stats.bad++; break; }
     } else {
-      ded.elims.forEach(x => { if (sol[x] === ded.digit) { console.log('UNSOUND elim', label, ded); stats.bad++; } });
-      if (!ded.spots.every(s => ded.elims.every(x => Engine.touches(m, s, x)))) { console.log('BAD ADJ', label); stats.bad++; }
+      if (ded.removals) ded.removals.forEach(r => { if (r.digits.includes(sol[r.cell]) || !r.digits.length) { console.log('UNSOUND subset', label, ded); stats.bad++; } });
+      else {
+        ded.elims.forEach(x => { if (sol[x] === ded.digit) { console.log('UNSOUND elim', label, ded); stats.bad++; } });
+        if (!ded.spots.every(s => ded.elims.every(x => Engine.touches(m, s, x)))) { console.log('BAD ADJ', label); stats.bad++; }
+      }
     }
     for (const lang of ['en', 'sv']) {
       const ex = Engine.explain(m, vals, cand, ded, lang);
@@ -55,7 +58,7 @@ function check(label, p) {
     }
   }
   // repair/grade: result must be logic-solvable, keep the solution, and only add solution digits
-  for (const mt of [1, 2]) {
+  for (const mt of [1, 2, 4]) {
     const rg = Engine.repairAndGrade(m, (p.givens || p.values).flat(), sol, mt);
     const rs = Engine.solveLogically(m, rg.givens, mt);
     if (!rs.solved || !rs.vals.every((v, i) => v === sol[i]) || rg.givens.some((v, i) => v && v !== sol[i])) { console.log('BAD REPAIR', label, mt); stats.bad++; }

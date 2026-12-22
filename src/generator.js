@@ -313,9 +313,38 @@ function generateRawPuzzle(r, c, diff) {
   return { rows: r, cols: c, regions: regs, givens, solution: solved };
 }
 
-// Graded puzzle: easy = singles only, medium/hard = needs neighbour elimination (hard: several times).
+// Hard puzzle search. Pairs and triples are rarely forced, so: strip clues while neighbour elimination alone
+// still solves it (minimal set), then take one more clue away and let the full solver (with pairs and triples)
+// repair the rest. If the repaired puzzle needs a pair or triple, it is hard. Stops at the time budget.
+function makeHardPuzzle(r, c, budgetMs) {
+  const t0 = Date.now(), E = SuguruEngine;
+  let best = null;
+  while (Date.now() - t0 < budgetMs) {
+    const raw = generateRawPuzzle(r, c, 'hard');
+    if (!raw) continue;
+    const m = E.createModel(raw.regions, r, c), sol = Int8Array.from(raw.solution.flat());
+    const g = Int8Array.from(sol);
+    for (const i of shuffle([...g.keys()])) { const b = g[i]; g[i] = 0; if (!E.solveLogically(m, g, 2).solved) g[i] = b; }
+    let pick = null;
+    for (const i of shuffle([...g.keys()].filter(k => g[k]))) {
+      const h = Int8Array.from(g); h[i] = 0;
+      const rg = E.repairAndGrade(m, h, sol, 4);
+      if (!pick || rg.subsetSteps > pick.subsetSteps || (rg.subsetSteps === pick.subsetSteps && rg.added < pick.added)) pick = rg;
+      if (pick.subsetSteps >= 2 && Date.now() - t0 > budgetMs / 3) break;
+    }
+    if (!pick) continue;
+    const cand = { rows: r, cols: c, regions: raw.regions, solution: raw.solution, tier: pick.tier, exact: pick.tier === 'hard',
+                   subsetSteps: pick.subsetSteps, givens: raw.givens.map((row, ri) => row.map((_, ci) => pick.givens[ri * c + ci])) };
+    if (!best || cand.subsetSteps > best.subsetSteps) best = cand;
+    if (best.subsetSteps >= 2 || (best.subsetSteps >= 1 && Date.now() - t0 > budgetMs / 2)) break;
+  }
+  return best;
+}
+
+// Graded puzzle: easy = singles only, medium = needs neighbour elimination, hard = needs a pair or triple.
 // Clues are added until the puzzle is solvable by logic. Returns null if it fails (caller retries).
 function makePuzzle(r, c, diff) {
+  if (diff === 'hard') { const h = makeHardPuzzle(r, c, 3500); if (h) return h; }
   const maxTech = diff === 'easy' ? 1 : 2;
   let best = null;
   for (let tries = 0; tries < 14; tries++) {

@@ -52,13 +52,15 @@ function tutorApply() {
   } else if (act.kind === 'elim') {
     const m = SuguruEngine.createModel(S.regions, S.rows, S.cols), vals = flatVals(), proven = provenMask(m, vals);
     pushUndo(); S.hintCell = null;
-    act.cells.forEach(x => {
-      if (S.autofill) S.manualOut.add(((x / cols) | 0) + ',' + (x % cols) + ',' + act.digit);
-      proven[x] |= 1 << (act.digit - 1);
-      S.notes[(x / cols) | 0][x % cols].delete(act.digit);
-    });
+    let gone = [];
+    act.removals.forEach(({ cell: x, digits }) => digits.forEach(d => {
+      if (S.autofill) S.manualOut.add(((x / cols) | 0) + ',' + (x % cols) + ',' + d);
+      proven[x] |= 1 << (d - 1);
+      S.notes[(x / cols) | 0][x % cols].delete(d);
+      if (gone.indexOf(d) < 0) gone.push(d);
+    }));
     S.proven.sig = vals;
-    say('removedMsg', [act.digit]);
+    say('removedMsg', [gone.sort().join(', ')]);
     commit();
   } else if (act.kind === 'clear') {
     pushUndo(); S.hintCell = null;

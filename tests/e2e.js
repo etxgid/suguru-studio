@@ -139,6 +139,32 @@ const ok = (cond, label, extra) => { checks++; if (!cond) { fails++; console.log
     ok(await S(() => !SG.S.proven || SG.S.proven.mask.every(v => v === 0)), 'undo also takes back the proven elimination');
   }
 
+  // ---- pair/triple hint on a hard puzzle: every hard puzzle must need one; apply it and check it was sound
+  {
+    const t0 = Date.now();
+    const r = await S(() => {
+      const { S, startGame, makePuzzle } = SG;
+      const t = Date.now(); const pz = makePuzzle(7, 7, 'hard'); const ms = Date.now() - t;
+      startGame(pz);
+      const m = SuguruEngine.createModel(S.regions, S.rows, S.cols), vals = Int8Array.from(S.values.flat()), proven = new Uint16Array(m.n);
+      for (;;) {
+        const cand = SuguruEngine.candidates(m, vals, proven), d = SuguruEngine.nextStep(m, vals, cand, -1);
+        if (!d) return { ok: false, ms, exact: pz.exact };
+        if (SuguruEngine.isSubset(d.tech)) { for (let i = 0; i < m.n; i++) S.values[(i / S.cols) | 0][i % S.cols] = vals[i]; SG.commit(); return { ok: true, ms, exact: pz.exact, tech: d.tech }; }
+        SuguruEngine.applyStep(m, vals, proven, d);
+      }
+    });
+    ok(r.ok && r.exact, 'a hard puzzle needs a pair or triple', r);
+    if (r.ok) {
+      await p.click('#btnHint'); 
+      const first = await p.innerText('#tutor');
+      for (let l = 1; l < 5; l++) { await p.click('#tutor [data-act=more]'); const tx = await p.innerText('#tutor'); ok(!/undefined|NaN/.test(tx), 'pair/triple hint text clean, level ' + (l + 1), tx.slice(0, 60)); }
+      await p.click('#tutor [data-act=apply]');
+      ok((await p.innerText('#status')).match(/Strök|Removed/), 'pair/triple elimination applied');
+      ok(!(await S(() => { const sol = SG.S.solution; const m = SuguruEngine.createModel(SG.S.regions, SG.S.rows, SG.S.cols); const mk = SuguruEngine.findMistake(m, Int8Array.from(SG.S.values.flat()), SuguruEngine.candidates(m, Int8Array.from(SG.S.values.flat()), SG.S.proven && SG.S.proven.mask), Int8Array.from(sol.flat()), null); return !!mk; })), 'board still consistent after the elimination');
+    }
+  }
+
   // ---- mistakes
   await S(() => { const { S, startGame, makePuzzle, commit } = SG; startGame(makePuzzle(6, 6, 'easy'));
     for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) if (!S.givens[r][c]) { S.values[r][c] = (S.solution[r][c] % S.sizes.get(S.regions[r][c])) + 1; commit(); return; } });

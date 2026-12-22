@@ -105,8 +105,74 @@ var SuguruEngine = (function () {
     return out;
   }
 
-  var FINDERS = [findNakedSingles, findHiddenSingles, findNeighbourElims];
-  var TECH_ORDER = ['naked_single', 'hidden_single', 'neighbour_elim'];
+  function combos(arr, k) {
+    var out = [];
+    (function rec(start, cur) {
+      if (cur.length === k) { out.push(cur.slice()); return; }
+      for (var i = start; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); }
+    })(0, []);
+    return out;
+  }
+  function popcount(x) { var n = 0; while (x) { x &= x - 1; n++; } return n; }
+
+  // Pairs and triples inside one region. Naked: k cells whose candidates together hold only k digits, so those
+  // digits are used up and go from the region's other cells. Hidden: k digits that fit in only k cells, so those
+  // cells keep nothing else. A deduction carries `removals` = [{cell, digits}], `cells` = the k cells, `digits`.
+  function findSubsets(k) {
+    return function (m, vals, cand) {
+      var out = [];
+      var open = [];
+      for (var q = 0; q < m.n; q++) if (vals[q] === 0 && popcount(cand[q]) >= 2) open.push(q);
+      function distinct(a, b) { return m.regionOf[a] === m.regionOf[b] || touches(m, a, b); }
+      // naked: k cells that must all differ (same region or touching) holding only k digits between them
+      var dist = {};
+      open.forEach(function (a) { dist[a] = open.filter(function (b) { return b > a && distinct(a, b); }); });
+      open.forEach(function (a) {
+        dist[a].forEach(function (b, bi) {
+          var cs = [a, b];
+          if (k === 3) { dist[a].slice(bi + 1).forEach(function (c3) { if (distinct(b, c3)) nakedTry([a, b, c3]); }); }
+          else nakedTry(cs);
+        });
+      });
+      function nakedTry(cs) {
+        var u = 0; cs.forEach(function (i) { u |= cand[i]; });
+        if (popcount(u) !== k) return;
+        var rem = [];
+        for (var x = 0; x < m.n; x++) {
+          if (vals[x] !== 0 || cs.indexOf(x) >= 0 || !(cand[x] & u)) continue;
+          if (cs.every(function (cc) { return distinct(x, cc); })) rem.push({ cell: x, digits: bits(cand[x] & u) });
+        }
+        if (rem.length) out.push(subsetDed(k === 2 ? 'naked_pair' : 'naked_triple', k, m.regionOf[cs[0]], cs, bits(u), rem, cs.every(function (c) { return m.regionOf[c] === m.regionOf[cs[0]]; })));
+      }
+      for (var R = 0; R < m.regionCells.length; R++) {
+        var empties = m.regionCells[R].filter(function (i) { return vals[i] === 0 && cand[i] !== 0; });
+        if (empties.length <= k) continue;
+        var missing = [];
+        for (var d = 1; d <= m.size[R]; d++) if (!regionHas(m, vals, R, d)) missing.push(d);
+        var spotsOf = {};
+        missing.forEach(function (d) { spotsOf[d] = empties.filter(function (i) { return cand[i] & (1 << (d - 1)); }); });
+        var usable = missing.filter(function (d) { return spotsOf[d].length >= 2; });
+        combos(usable, k).forEach(function (ds) {
+          var cs = [], dm = 0;
+          ds.forEach(function (d) { dm |= 1 << (d - 1); spotsOf[d].forEach(function (i) { if (cs.indexOf(i) < 0) cs.push(i); }); });
+          if (cs.length !== k) return;
+          cs.sort(function (a, b) { return a - b; });
+          var rem = [];
+          cs.forEach(function (i) { if (cand[i] & ~dm) rem.push({ cell: i, digits: bits(cand[i] & ~dm) }); });
+          if (rem.length) out.push(subsetDed(k === 2 ? 'hidden_pair' : 'hidden_triple', k, R, cs, ds, rem, true));
+        });
+      }
+      return out;
+    };
+  }
+  function subsetDed(tech, k, R, cs, ds, rem, same) {
+    return { tech: tech, type: 'elim', size: k, region: R, sameRegion: same, cells: cs, digits: ds, removals: rem, spots: cs, elims: rem.map(function (r) { return r.cell; }) };
+  }
+
+  var FINDERS = [findNakedSingles, findHiddenSingles, findNeighbourElims, findSubsets(2), findSubsets(3)];
+  var TECH_ORDER = ['naked_single', 'hidden_single', 'neighbour_elim', 'pair', 'triple'];
+  function techLevel(t) { return t === 'naked_single' ? 0 : t === 'hidden_single' ? 1 : t === 'neighbour_elim' ? 2 : /^(naked|hidden)_pair$/.test(t) ? 3 : /^(naked|hidden)_triple$/.test(t) ? 4 : -1; }
+  function isSubset(t) { return techLevel(t) >= 3; }
 
   function distance(m, ded, prefer) {
     if (prefer == null || prefer < 0) return 0;
@@ -144,7 +210,7 @@ var SuguruEngine = (function () {
         if (hit.length) return hit[0];
       }
     }
-    var order = opts.mode === 'advanced' ? [2, 1, 0] : [0, 1, 2];
+    var order = opts.mode === 'advanced' ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
     for (var q = 0; q < order.length; q++) {
       var list = tiers[order[q]];
       if (list.length) {
@@ -157,6 +223,7 @@ var SuguruEngine = (function () {
 
   function applyStep(m, vals, proven, ded) {
     if (ded.type === 'place') vals[ded.cell] = ded.digit;
+    else if (ded.removals) ded.removals.forEach(function (r) { r.digits.forEach(function (d) { proven[r.cell] |= 1 << (d - 1); }); });
     else ded.elims.forEach(function (x) { proven[x] |= 1 << (ded.digit - 1); });
   }
 
@@ -168,17 +235,18 @@ var SuguruEngine = (function () {
       var ded = nextStep(m, vals, cand, -1, maxTech);
       if (!ded) break;
       steps.push(ded);
-      hardest = Math.max(hardest, TECH_ORDER.indexOf(ded.tech));
+      hardest = Math.max(hardest, techLevel(ded.tech));
       applyStep(m, vals, proven, ded);
     }
     var solved = true;
     for (var i = 0; i < m.n; i++) if (vals[i] === 0) solved = false;
     var elimSteps = steps.filter(function (d) { return d.tech === 'neighbour_elim'; }).length;
-    return { solved: solved, vals: vals, proven: proven, steps: steps, elimSteps: elimSteps, hardest: hardest >= 0 ? TECH_ORDER[hardest] : null };
+    var subsetSteps = steps.filter(function (d) { return isSubset(d.tech); }).length;
+    return { solved: solved, vals: vals, proven: proven, steps: steps, elimSteps: elimSteps, subsetSteps: subsetSteps, hardest: hardest >= 0 ? TECH_ORDER[hardest] : null };
   }
 
-  // Difficulty by technique: easy = singles only, medium = 1-3 neighbour eliminations, hard = 4 or more.
-  function tierOf(elimSteps) { return elimSteps === 0 ? 'easy' : elimSteps <= 3 ? 'medium' : 'hard'; }
+  // Difficulty by technique: easy = singles only, medium = needs neighbour elimination, hard = needs a pair or triple.
+  function tierOf(elimSteps, subsetSteps) { return subsetSteps > 0 ? 'hard' : elimSteps === 0 ? 'easy' : 'medium'; }
 
   // Make a unique puzzle solvable by logic: while the engine is stuck, reveal the solution digit of the
   // most constrained empty cell as an extra given. Uniqueness is kept (only solution digits are added).
@@ -186,7 +254,7 @@ var SuguruEngine = (function () {
     var g = Int8Array.from(givenVals), added = 0;
     for (;;) {
       var r = solveLogically(m, g, maxTech);
-      if (r.solved) return { givens: g, added: added, elimSteps: r.elimSteps, steps: r.steps.length, hardest: r.hardest, tier: tierOf(r.elimSteps) };
+      if (r.solved) return { givens: g, added: added, elimSteps: r.elimSteps, subsetSteps: r.subsetSteps, steps: r.steps.length, hardest: r.hardest, tier: tierOf(r.elimSteps, r.subsetSteps) };
       var cand = candidates(m, r.vals, r.proven), best = -1, bc = 99;
       for (var i = 0; i < m.n; i++) if (r.vals[i] === 0) {
         var pc = bits(cand[i]).length;
@@ -253,6 +321,24 @@ var SuguruEngine = (function () {
       why: { en: 'The digit must end up in one of those cells. Wherever it lands, it touches the outside cell, and touching cells may not hold the same digit. So the outside cell can never be that digit.', sv: 'Siffran måste hamna i en av de rutorna. Var den än hamnar rör den vid rutan utanför, och rutor som rör vid varandra får inte ha samma siffra. Alltså kan rutan utanför aldrig vara den siffran.' }
     }
   };
+
+  function subsetCard(kind, n) {
+    var N = { 2: ['pair', 'par'], 3: ['triple', 'trio'] }[n];
+    if (kind === 'naked') return {
+      name: { en: 'Naked ' + N[0], sv: 'Naket ' + N[1] + ' (naked ' + N[0] + ')' },
+      when: { en: 'When ' + n + ' cells that must all differ (same region, or touching) have candidates among only ' + n + ' digits, and a cell that sees all of them still lists those digits.', sv: 'När ' + n + ' rutor som alla måste skilja sig åt (samma område eller intill varandra) tillsammans bara har ' + n + ' olika kandidater, och en ruta som ser alla dem fortfarande har de siffrorna kvar.' },
+      spot: { en: 'Look for ' + n + ' empty cells that cannot repeat each other (in one region, or touching, such as a 2×2 block) whose candidates together are just ' + n + ' different digits.', sv: 'Leta efter ' + n + ' tomma rutor som inte kan upprepa varandra (i samma område eller intill varandra, till exempel i ett 2×2-block) vars kandidater tillsammans bara är ' + n + ' olika siffror.' },
+      why: { en: 'The ' + n + ' cells have to use up those ' + n + ' digits between them, so any cell that sees all of them can hold none of those digits.', sv: 'De ' + n + ' rutorna måste dela på de ' + n + ' siffrorna, så en ruta som ser alla dem kan inte ha någon av dem.' }
+    };
+    return {
+      name: { en: 'Hidden ' + N[0], sv: 'Dolt ' + N[1] + ' (hidden ' + N[0] + ')' },
+      when: { en: 'When ' + n + ' digits a region still needs fit in only ' + n + ' cells, and those cells list other digits too.', sv: 'När ' + n + ' siffror som ett område behöver bara får plats i ' + n + ' rutor, och de rutorna även har andra kandidater.' },
+      spot: { en: 'For the digits a region still needs, mark where each can go. Look for ' + n + ' digits that together use only ' + n + ' cells.', sv: 'Markera var varje siffra området behöver kan stå. Leta efter ' + n + ' siffror som tillsammans bara använder ' + n + ' rutor.' },
+      why: { en: 'Those ' + n + ' digits must go in those ' + n + ' cells, one each, so every other candidate in those cells can be removed.', sv: 'De ' + n + ' siffrorna måste stå i just de ' + n + ' rutorna, en var, så alla andra kandidater där kan strykas.' }
+    };
+  }
+  CARDS.naked_pair = subsetCard('naked', 2); CARDS.naked_triple = subsetCard('naked', 3);
+  CARDS.hidden_pair = subsetCard('hidden', 2); CARDS.hidden_triple = subsetCard('hidden', 3);
 
   var POS = {
     en: [['in the upper left', 'at the top', 'in the upper right'], ['on the left', 'in the middle', 'on the right'], ['in the lower left', 'at the bottom', 'in the lower right']],
@@ -358,7 +444,35 @@ var SuguruEngine = (function () {
            { focus: rc, cause: S, elim: E }),
         lv(P('In the blue cells <b>' + d3 + '</b> is still possible. In the red cells it is not, because of this: ', 'I de blå rutorna är <b>' + d3 + '</b> fortfarande möjlig. I de röda är den det inte, på grund av detta: ') , { focus: rc, cause: S, elim: E }, { cands: S.concat(E), strike: strike3, key: key3, items: items3 }),
         lv(P('Remove <b>' + d3 + '</b> from the candidates at <b>' + cells(E) + '</b>. It cannot go there, whichever cell in the region ends up with the ' + d3 + '.', 'Stryk <b>' + d3 + '</b> bland kandidaterna på <b>' + cells(E) + '</b>. Den kan inte stå där, oavsett vilken ruta i området som får ' + d3 + '.'),
-           { cause: S, elim: E }, { cands: S.concat(E), strike: strike3, key: key3, items: items3, action: { kind: 'elim', cells: E, digit: d3 } })
+           { cause: S, elim: E }, { cands: S.concat(E), strike: strike3, key: key3, items: items3, action: { kind: 'elim', cells: E, digit: d3, removals: E.map(function (x) { return { cell: x, digits: [d3] }; }) } })
+      ];
+    } else if (isSubset(ded.tech)) {
+      var kk = ded.size, SC = ded.cells, DG = ded.digits, RM = ded.removals, hidden = ded.tech.indexOf('hidden') === 0;
+      var nm = P(kk === 2 ? 'pair' : 'triple', kk === 2 ? 'par' : 'trio');
+      var strikeS = {}, keyS = {}, itemsS = [], RC = RM.map(function (r) { return r.cell; });
+      RM.forEach(function (r) { strikeS[r.cell] = r.digits; });
+      if (hidden) {
+        SC.forEach(function (i) { keyS[i] = DG; });
+        itemsS = RM.map(function (r) { return '<b>' + cn(r.cell) + '</b>: ' + P('can drop ' + list(r.digits) + ', the digits ' + list(DG) + ' must use these cells', 'kan tappa ' + list(r.digits) + ', siffrorna ' + list(DG) + ' måste använda dessa rutor'); });
+      } else {
+        SC.forEach(function (i) { keyS[i] = bits(cand[i]); });
+        itemsS = RM.map(function (r) { return '<b>' + cn(r.cell) + '</b>: ' + P('cannot hold ' + list(r.digits) + ', used up by ' + cells(SC), 'kan inte ha ' + list(r.digits) + ', förbrukade av ' + cells(SC)); });
+      }
+      var showCells = SC.concat(RC);
+      out.levels = hidden ? [
+        lv(P('Take a look at ' + regDesc(R) + '. A few of the digits it still needs have very few places left, and they share the same cells.', 'Titta på ' + regDesc(R) + '. Några av siffrorna området ännu behöver har mycket få platser kvar, och de delar på samma rutor.'), { focus: rc }),
+        lv(P('Find ' + kk + ' digits in this region that between them fit in only ' + kk + ' cells. Mark where each digit can still go and compare.', 'Hitta ' + kk + ' siffror i området som tillsammans bara får plats i ' + kk + ' rutor. Markera var varje siffra ännu kan stå och jämför.'), { focus: rc, look: SC }),
+        lv(P('The digits <b>' + list(DG) + '</b> can only go in <b>' + cells(SC) + '</b>. That is ' + kk + ' digits for ' + kk + ' cells, so these cells must hold exactly these digits. Any other candidate in them can be removed.', 'Siffrorna <b>' + list(DG) + '</b> kan bara stå i <b>' + cells(SC) + '</b>. Det är ' + kk + ' siffror på ' + kk + ' rutor, så de rutorna måste innehålla just de siffrorna. Alla andra kandidater där kan strykas.'), { focus: rc, cause: SC, elim: RC }),
+        lv(P('The blue digits are the hidden ' + nm + '. The red candidates cannot be right, because: ', 'De blå siffrorna är det dolda ' + nm + 'et. De röda kandidaterna kan inte stämma, eftersom: '), { focus: rc, cause: SC, elim: RC }, { cands: showCells, strike: strikeS, key: keyS, items: itemsS }),
+        lv(P('Remove the red candidates. The hidden ' + nm + ' <b>' + list(DG) + '</b> at <b>' + cells(SC) + '</b> claims these cells.', 'Stryk de röda kandidaterna. Det dolda ' + nm + 'et <b>' + list(DG) + '</b> på <b>' + cells(SC) + '</b> tar i anspråk de rutorna.'), { cause: SC, elim: RC }, { cands: showCells, strike: strikeS, key: keyS, items: itemsS, action: { kind: 'elim', cells: RC, removals: RM } })
+      ] : [
+        lv(ded.sameRegion ? P('Take a look at ' + regDesc(R) + '. Some of its cells share the same few candidates.', 'Titta på ' + regDesc(R) + '. Några av dess rutor har samma få kandidater.')
+                          : P('Look for cells that cannot repeat each other (they touch, or share a region) and share the same few candidates.', 'Leta efter rutor som inte kan upprepa varandra (de ligger intill varandra eller i samma område) och som har samma få kandidater.'),
+           ded.sameRegion ? { focus: rc } : { look: SC }),
+        lv(P('Find ' + kk + ' cells that all differ from each other (same region or touching) and whose candidates together are only ' + kk + ' different digits. Then check whether another cell that sees all of them still lists those digits.', 'Hitta ' + kk + ' rutor som alla måste skilja sig åt (samma område eller intill varandra) och vars kandidater tillsammans bara är ' + kk + ' olika siffror. Kolla sedan om någon annan ruta som ser alla dem fortfarande har de siffrorna.'), { focus: ded.sameRegion ? rc : [], look: SC }),
+        lv(P('The cells <b>' + cells(SC) + '</b> can only hold the digits <b>' + list(DG) + '</b>, and no two of them can be equal. That is ' + kk + ' cells for ' + kk + ' digits, so they use up all of them. A cell that ' + (ded.sameRegion ? 'shares the region with them' : 'touches or shares a region with every one of them') + ' cannot hold ' + list(DG) + '.', 'Rutorna <b>' + cells(SC) + '</b> kan bara ha siffrorna <b>' + list(DG) + '</b>, och inga två av dem kan vara lika. Det är ' + kk + ' rutor på ' + kk + ' siffror, så de förbrukar alla. En ruta som ' + (ded.sameRegion ? 'ligger i samma område som dem' : 'ligger intill eller i samma område som var och en av dem') + ' kan inte ha ' + list(DG) + '.'), { focus: ded.sameRegion ? rc : [], cause: SC, elim: RC }),
+        lv(P('The blue cells form the naked ' + nm + '. The red candidates cannot be right, because: ', 'De blå rutorna bildar det nakna ' + nm + 'et. De röda kandidaterna kan inte stämma, eftersom: '), { focus: ded.sameRegion ? rc : [], cause: SC, elim: RC }, { cands: showCells, strike: strikeS, key: keyS, items: itemsS }),
+        lv(P('Remove the red candidates. The naked ' + nm + ' <b>' + list(DG) + '</b> at <b>' + cells(SC) + '</b> uses those digits up for every cell that sees all of them.', 'Stryk de röda kandidaterna. Det nakna ' + nm + 'et <b>' + list(DG) + '</b> på <b>' + cells(SC) + '</b> förbrukar de siffrorna för varje ruta som ser alla dem.'), { cause: SC, elim: RC }, { cands: showCells, strike: strikeS, key: keyS, items: itemsS, action: { kind: 'elim', cells: RC, removals: RM } })
       ];
     } else if (ded.tech === 'conflict') {
       var cs = ded.cells, dg = ded.digit;
@@ -409,7 +523,7 @@ var SuguruEngine = (function () {
 
   return {
     createModel: createModel, candidates: candidates, nextStep: nextStep, chooseStep: chooseStep, applyStep: applyStep,
-    solveLogically: solveLogically, repairAndGrade: repairAndGrade, tierOf: tierOf, findMistake: findMistake, explain: explain,
+    solveLogically: solveLogically, techLevel: techLevel, isSubset: isSubset, repairAndGrade: repairAndGrade, tierOf: tierOf, findMistake: findMistake, explain: explain,
     findNakedSingles: findNakedSingles, findHiddenSingles: findHiddenSingles, findNeighbourElims: findNeighbourElims,
     TECH_ORDER: TECH_ORDER, bits: bits, touches: touches
   };
