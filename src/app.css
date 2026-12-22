@@ -293,7 +293,8 @@
   }
 
   /* ---- Technique page ---- */
-  body.learning .play-area, body.learning #playToolbar, body.learning #drSave, body.learning #status, body.learning #createToolbar, body.learning #modeInstructions { display: none !important; }
+  body.learning .play-area, body.learning #playToolbar, body.learning #drSave, body.learning #status, body.learning #createToolbar, body.learning #modeInstructions,
+  body.solving .play-area, body.solving #playToolbar, body.solving #drSave, body.solving #status, body.solving #createToolbar, body.solving #modeInstructions, body.solving #quickRow, body.learning #quickRow, body.solving .learn, body.learning .solver { display: none !important; }
   .learn { display: none; }
   body.learning .learn { display: block; }
   .learn h2 { margin: 4px 0 8px; }
@@ -318,3 +319,20 @@
   .mframe .grid { grid-template-columns: repeat(var(--cols, 9), var(--cs, 48px)); }
   .mframe .cell { cursor: default; }
   @media (max-width: 640px) { .mframe { --g: 18px; --gs: 16px; } }
+
+  /* ---- Step-by-step solver ---- */
+  .solver { display: none; }
+  body.solving .solver { display: block; }
+  .solver h2 { margin: 4px 0 8px; }
+  .solver .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.78rem; color: var(--muted); margin: 10px 0; }
+  .solver .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .solver-src { margin: 8px 0 12px; }
+  .solver-note { margin: 8px 0; }
+  .solver-btns button { min-height: 44px; }
+  .solver-range { width: 100%; margin: 10px 0 4px; }
+  .solver-move { margin-top: 8px; padding: 8px 10px; background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 4px; }
+  .solver .val.rest { color: #94a3b8 !important; font-weight: 500 !important; }
+  .solver-sum { margin-top: 10px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 0.9rem; }
+  .solver-sum h3 { margin: 0 0 6px; }
+  .solver-sum ul { margin: 4px 0; padding-left: 18px; }
+  .solver .mframe .cell.to-answer .val { color: #15803d; }

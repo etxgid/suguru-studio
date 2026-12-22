@@ -33,10 +33,11 @@ function exampleModel(e) {
 }
 
 // One board with the marks of explanation level `li` (0-based), drawn with the same classes as the game board.
-function miniBoard(e, mod, li) {
-  const { m, vals, cand, ex } = mod, lvl = ex.levels[li], mk = lvl.marks;
+function miniBoard(e, mod, li, opts) {
+  opts = opts || {};
+  const { m, vals, cand, ex } = mod, lvl = opts.lvl || ex.levels[li], mk = lvl.marks;
   const B = { rows: e.rows, cols: e.cols, regions: e.regions }; deriveRegions(B);
-  const cs = Math.max(30, Math.min(48, Math.floor(((Math.min(window.innerWidth, 700)) - 90) / e.cols)));
+  const cs = opts.cs || Math.max(30, Math.min(48, Math.floor(((Math.min(window.innerWidth, 700)) - 90) / e.cols)));
   const frame = document.createElement('div'); frame.className = 'mframe'; frame.style.setProperty('--cs', cs + 'px');
   const grid = document.createElement('div'); grid.className = 'grid'; grid.style.setProperty('--cols', e.cols);
   const cls = new Map(), fset = new Set(mk.focus || []);
@@ -52,7 +53,7 @@ function miniBoard(e, mod, li) {
     if (r < e.rows - 1 && e.regions[r + 1][c] !== id) b += ' b-bottom';
     if (c > 0 && e.regions[r][c - 1] !== id) b += ' b-left';
     if (c < e.cols - 1 && e.regions[r][c + 1] !== id) b += ' b-right';
-    el.className = 'cell' + b + (vals[i] ? ' given' : '') + (cls.get(i) || '');
+    el.className = 'cell' + b + ((e.givens ? e.givens[i] : vals[i]) ? ' given' : '') + (cls.get(i) || '');
     el.style.backgroundColor = PALETTE[B.colors.get(id)];
     if (fset.has(i)) {
       const sh = [], out = (rr, cc) => rr < 0 || cc < 0 || rr >= e.rows || cc >= e.cols || !fset.has(rr * e.cols + cc);
@@ -134,6 +135,7 @@ function renderLearn() {
   LEARN.focus = null;
 }
 function openLearn(tech) {
+  if (typeof SOLVER !== 'undefined' && SOLVER.open) solverClose();
   LEARN.open = true; if (tech) LEARN.focus = 'tech-' + tech;
   if (!LEARN.focus) LEARN.focus = 'tech-naked_single';
   document.body.classList.add('learning');

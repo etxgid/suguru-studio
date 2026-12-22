@@ -173,7 +173,8 @@ function paint() {
 function paintChrome() {
   const play = S.mode === 'play';
   const lrn = typeof LEARN !== 'undefined' && LEARN.open;
-  $('tabPlay').classList.toggle('active-tab', play && !lrn); $('tabCreate').classList.toggle('active-tab', !play && !lrn); $('tabLearn').classList.toggle('active-tab', !!lrn);
+  const slv = typeof SOLVER !== 'undefined' && SOLVER.open;
+  $('tabPlay').classList.toggle('active-tab', play && !lrn && !slv); $('tabCreate').classList.toggle('active-tab', !play && !lrn && !slv); $('tabLearn').classList.toggle('active-tab', !!lrn); $('tabSolve').classList.toggle('active-tab', !!slv);
   $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
   $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);
@@ -276,6 +277,7 @@ function wireInput() {
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 
   window.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('learning') || document.body.classList.contains('solving')) return;   // the game must not react while a study page is open
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'SELECT') return;
     const k = e.key;
