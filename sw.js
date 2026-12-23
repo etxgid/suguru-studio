@@ -1,5 +1,5 @@
 // Offline support. Files are cached together with this worker's version; a new version waits until the player chooses "Ladda om".
-const CACHE = 'suguru-v12.6';
+const CACHE = 'suguru-v12.7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error(u); return c.put(u, r); })))));
