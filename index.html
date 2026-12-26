@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tectonic / Suguru Studio v12.7</title>
+<title>Tectonic / Suguru Studio v12.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" href="icons/icon-192.png">
@@ -44,15 +44,15 @@
     background: #fff; color: var(--text); font-weight: 600; cursor: pointer; font-size: 0.9rem;
     transition: all 0.15s;
   }
-  button:hover:not(:disabled), select:hover { background: #f8fafc; }
+  @media (hover: hover) { button:hover:not(:disabled), select:hover { background: #f8fafc; } }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+  @media (hover: hover) { button.primary:hover:not(:disabled) { background: var(--primary-hover); } }
   button.active-tab { background: var(--border-thick); color: #fff; border-color: var(--border-thick); }
   button.pencil-active { background: #0f766e; color: #fff; border-color: #0f766e; }
   button.autofill-active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
   button.danger { color: var(--error-text); border-color: #fca5a5; }
-  button.danger:hover:not(:disabled) { background: var(--error-bg); }
+  @media (hover: hover) { button.danger:hover:not(:disabled) { background: var(--error-bg); } }
   .toolbar {
     display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;
     padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
@@ -116,9 +116,10 @@
     display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%;
     padding: 1px; font-size: calc(var(--cs, 48px) * 0.22); color: #475569; text-align: center; align-items: center;
   }
-  .candidates span:hover {
+  /* hover only on devices with a real pointer: touch screens keep :hover after a tap (grey shade on small digits) */
+  @media (hover: hover) { .candidates span:hover {
     background: rgba(15, 23, 42, 0.14); border-radius: 3px; color: #0f172a; font-weight: 700;
-  }
+  } }
   .numpad {
     display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px;
   }
@@ -355,7 +356,7 @@
 <div id="banner" class="banner" role="status"><span id="bannerText"></span><button id="bannerBtn"></button></div>
 <div class="container">
   <header>
-    <h1>Tectonic / Suguru Studio <small class="ver">v12.7</small></h1>
+    <h1>Tectonic / Suguru Studio <small class="ver">v12.8</small></h1>
     <div class="tabs">
       <label><span data-i="language"></span> <select id="langSel"><option value="sv">Svenska</option><option value="en">English</option></select></label>
       <button id="tabPlay" class="active-tab" data-i="tabPlay"></button>
@@ -445,7 +446,7 @@
     <button id="btnImport" data-i="loadCode"></button>
   </div>
   </details>
-  <div class="ver-foot">Version v12.7 · build 2026-12-23 15:47 UTC</div>
+  <div class="ver-foot">Version v12.8 · build 2026-12-26 13:05 UTC</div>
 </div>
 <script>
 /* SuguruEngine: explainable logical solver for Suguru / Tectonic.
