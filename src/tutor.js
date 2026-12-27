@@ -12,6 +12,25 @@ function rebuildTutorExplanation() {
   S.tutor.lang = S.lang;
 }
 
+// Removals [{cell, digits}] that an elimination step makes, or null for a placement.
+function stepRemovals(ded) {
+  if (ded.type === 'place') return null;
+  if (ded.removals) return ded.removals;
+  return ded.elims.map(x => ({ cell: x, digits: [ded.digit] }));
+}
+// True when the player has already crossed out every small digit this step would remove.
+// Needs small digits in the cell: an empty note set says nothing (nothing was filled in).
+function removalsAlreadyDone(ded) {
+  const rem = stepRemovals(ded);
+  if (!rem || !rem.length) return false;
+  return rem.every(({ cell, digits }) => {
+    const r = (cell / S.cols) | 0, c = cell % S.cols, set = S.notes[r][c];
+    if (S.values[r][c] !== 0) return false;
+    if (!S.autofill && set.size === 0) return false;
+    return digits.every(d => !set.has(d));
+  });
+}
+
 function giveHint() {
   if (S.mode !== 'play') return;
   const { m, vals, cand } = tutorSnapshot();
@@ -21,7 +40,16 @@ function giveHint() {
   if (!ded) {
     if (!vals.some(v => v === 0)) { S.tutorMsg = 'done'; paint(); return; }
     const prefer = S.selected ? S.selected.r * S.cols + S.selected.c : -1;
-    ded = SuguruEngine.chooseStep(m, vals, cand, { prefer, mode: S.hintStyle });
+    // Skip elimination steps the player has already made by hand. They are still sound deductions, so they count
+    // as proven when looking for the next step. The player's own removals are never trusted (they may be wrong).
+    let snap = { cand };
+    for (let guard = 0; guard < 400; guard++) {
+      ded = SuguruEngine.chooseStep(m, vals, snap.cand, { prefer, mode: S.hintStyle });
+      if (!ded || !removalsAlreadyDone(ded)) break;
+      const proven = provenMask(m, vals);
+      SuguruEngine.applyStep(m, vals, proven, ded);
+      snap = { cand: SuguruEngine.candidates(m, vals, proven) };
+    }
   }
   if (!ded) { S.tutorMsg = 'stuck'; paint(); return; }
   S.tutor = { ded, ex: null, level: 1, lang: S.lang, sig: valsKey() };
