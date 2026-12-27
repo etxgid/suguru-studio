@@ -111,6 +111,7 @@ function tutorOverlay() {
 
 // ---------- paint ----------
 function paint() {
+  $('grid').classList.toggle('creating', S.mode === 'create');
   const B = board();
   if (S.mistakes && S.mistakes.sig !== valsKey()) S.mistakes = null;
   if (S.tutor && S.tutor.sig !== valsKey()) { S.tutor = null; S.tutorMsg = 'stale'; }
@@ -274,12 +275,25 @@ function cellPress(r, c, shift, spanN) {
 }
 function wireInput() {
   const g = $('grid');
+  // Mouse/pen act on press. A finger acts only on a short tap that did not move, so a swipe to scroll the page
+  // (or a touch that the browser turns into a scroll) never places a digit by accident.
+  let tap = null;
   g.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.cell'); if (!el) return;
-    if (e.pointerType === 'touch') e.preventDefault();
     const sp = e.target.closest('.candidates span');
-    cellPress(+el.dataset.r, +el.dataset.c, e.shiftKey, sp ? +sp.dataset.n : 0);
+    const args = [+el.dataset.r, +el.dataset.c, e.shiftKey, sp ? +sp.dataset.n : 0];
+    if (e.pointerType === 'touch' && S.mode !== 'create') { tap = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, args }; return; }
+    if (e.pointerType === 'touch') e.preventDefault();
+    cellPress(...args);
   });
+  g.addEventListener('pointermove', (e) => {
+    if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
+  });
+  g.addEventListener('pointerup', (e) => {
+    const t = tap; tap = null;
+    if (t && e.pointerId === t.id && Date.now() - t.t < 600 && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 10) cellPress(...t.args);
+  });
+  g.addEventListener('pointercancel', () => { tap = null; });
   window.addEventListener('pointermove', (e) => {
     if (!S.dragging || S.mode !== 'create') return;
     const target = document.elementFromPoint(e.clientX, e.clientY), el = target ? target.closest('.cell') : null;

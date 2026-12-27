@@ -55,7 +55,7 @@
   }
   .grid {
     display: grid; border: 4px solid var(--border-thick); user-select: none; background: #fff;
-    touch-action: none; border-radius: 2px;
+    touch-action: pan-y; border-radius: 2px;
   }
   .cell {
     width: var(--cs, 48px); height: var(--cs, 48px); position: relative; display: flex; align-items: center;
@@ -343,3 +343,5 @@
     .candidates { font-size: calc(var(--cs, 48px) * 0.30); color: #1e293b; font-weight: 600; padding: 0; }
     .candidates.tut { font-size: calc(var(--cs, 48px) * 0.30); }
   }
+
+  .grid.creating { touch-action: none; }

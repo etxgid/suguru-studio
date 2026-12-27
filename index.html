@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tectonic / Suguru Studio v12.13</title>
+<title>Tectonic / Suguru Studio v12.14</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" href="icons/icon-192.png">
@@ -66,7 +66,7 @@
   }
   .grid {
     display: grid; border: 4px solid var(--border-thick); user-select: none; background: #fff;
-    touch-action: none; border-radius: 2px;
+    touch-action: pan-y; border-radius: 2px;
   }
   .cell {
     width: var(--cs, 48px); height: var(--cs, 48px); position: relative; display: flex; align-items: center;
@@ -355,13 +355,15 @@
     .candidates.tut { font-size: calc(var(--cs, 48px) * 0.30); }
   }
 
+  .grid.creating { touch-action: none; }
+
 </style>
 </head>
 <body>
 <div id="banner" class="banner" role="status"><span id="bannerText"></span><button id="bannerBtn"></button></div>
 <div class="container">
   <header>
-    <h1>Tectonic / Suguru Studio <small class="ver">v12.13</small></h1>
+    <h1>Tectonic / Suguru Studio <small class="ver">v12.14</small></h1>
     <div class="tabs">
       <label><span data-i="language"></span> <select id="langSel"><option value="sv">Svenska</option><option value="en">English</option></select></label>
       <button id="tabPlay" class="active-tab" data-i="tabPlay"></button>
@@ -451,7 +453,7 @@
     <button id="btnImport" data-i="loadCode"></button>
   </div>
   </details>
-  <div class="ver-foot">Version v12.13 · build 2026-12-27 12:14 UTC</div>
+  <div class="ver-foot">Version v12.14 · build 2026-12-27 12:24 UTC</div>
 </div>
 <script>
 /* SuguruEngine: explainable logical solver for Suguru / Tectonic.
@@ -1914,6 +1916,7 @@ function tutorOverlay() {
 
 // ---------- paint ----------
 function paint() {
+  $('grid').classList.toggle('creating', S.mode === 'create');
   const B = board();
   if (S.mistakes && S.mistakes.sig !== valsKey()) S.mistakes = null;
   if (S.tutor && S.tutor.sig !== valsKey()) { S.tutor = null; S.tutorMsg = 'stale'; }
@@ -2077,12 +2080,25 @@ function cellPress(r, c, shift, spanN) {
 }
 function wireInput() {
   const g = $('grid');
+  // Mouse/pen act on press. A finger acts only on a short tap that did not move, so a swipe to scroll the page
+  // (or a touch that the browser turns into a scroll) never places a digit by accident.
+  let tap = null;
   g.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.cell'); if (!el) return;
-    if (e.pointerType === 'touch') e.preventDefault();
     const sp = e.target.closest('.candidates span');
-    cellPress(+el.dataset.r, +el.dataset.c, e.shiftKey, sp ? +sp.dataset.n : 0);
+    const args = [+el.dataset.r, +el.dataset.c, e.shiftKey, sp ? +sp.dataset.n : 0];
+    if (e.pointerType === 'touch' && S.mode !== 'create') { tap = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, args }; return; }
+    if (e.pointerType === 'touch') e.preventDefault();
+    cellPress(...args);
   });
+  g.addEventListener('pointermove', (e) => {
+    if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
+  });
+  g.addEventListener('pointerup', (e) => {
+    const t = tap; tap = null;
+    if (t && e.pointerId === t.id && Date.now() - t.t < 600 && Math.hypot(e.clientX - t.x, e.clientY - t.y) <= 10) cellPress(...t.args);
+  });
+  g.addEventListener('pointercancel', () => { tap = null; });
   window.addEventListener('pointermove', (e) => {
     if (!S.dragging || S.mode !== 'create') return;
     const target = document.elementFromPoint(e.clientX, e.clientY), el = target ? target.closest('.cell') : null;
