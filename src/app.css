@@ -64,10 +64,9 @@
     border-bottom: 1px solid var(--border-thin);
     transition: background-color 0.1s, box-shadow 0.1s;
   }
-  .cell.b-top { border-top: 2.5px solid var(--border-thick); }
-  .cell.b-bottom { border-bottom: 2.5px solid var(--border-thick); }
-  .cell.b-left { border-left: 2.5px solid var(--border-thick); }
-  .cell.b-right { border-right: 2.5px solid var(--border-thick); }
+  /* v12.10: each area line is drawn once (by the cell above / left of it), so it is 2px, not two stacked borders */
+  .cell.b-bottom { border-bottom: 2px solid var(--border-thick); }
+  .cell.b-right { border-right: 2px solid var(--border-thick); }
 
   /* Automatic Highlighting layers */
   .cell.hl-peer {
@@ -290,8 +289,7 @@
   /* v12.2: finer region lines on phones */
   @media (max-width: 640px) {
     .grid { border-width: 3px; }
-    .cell.b-top { border-top-width: 2px; } .cell.b-bottom { border-bottom-width: 2px; }
-    .cell.b-left { border-left-width: 2px; } .cell.b-right { border-right-width: 2px; }
+    .cell.b-bottom { border-bottom-width: 1.5px; } .cell.b-right { border-right-width: 1.5px; }
   }
 
   /* ---- Technique page ---- */

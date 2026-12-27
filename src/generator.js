@@ -7,7 +7,7 @@ function shuffle(arr) {
   return arr;
 }
 
-function createRealisticRegions(r, c) {
+function createBaseRegions(r, c) {
   for (let attempt = 0; attempt < 250; attempt++) {
     const regs = Array.from({ length: r }, () => Array(c).fill(0));
     const sizes = new Map();
@@ -162,6 +162,81 @@ function createRealisticRegions(r, c) {
   return regs;
 }
 
+// ---- Area-size variety ----
+// The base layout is mostly 4s and 5s. Small areas are hard to get right at random: every area holds one 1 and no two
+// 1s may touch, so a layout with many small areas is almost never solvable (under 1% of random ones). Instead the base
+// layout (always solvable) is nudged one cell at a time toward AREA_MIX: move a boundary cell, cut a cell loose as its
+// own area, or merge two small neighbours. A change is kept only if a quick solve still finds a solution.
+const AREA_MIX = [0, 0.04, 0.12, 0.18, 0.28, 0.38];
+const D4 = [[-1,0],[1,0],[0,-1],[0,1]];
+
+function areaMixScore(cnt) {
+  const hist = [0, 0, 0, 0, 0, 0];
+  const v = Object.values(cnt);
+  for (const z of v) hist[z]++;
+  let score = 0;
+  for (let k = 1; k <= 5; k++) score += Math.abs(hist[k] / v.length - AREA_MIX[k]);
+  return score;
+}
+
+function stillConnected(regs, id, r0, c0, r, c) {
+  const cells = [];
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) if (regs[i][j] === id && !(i === r0 && j === c0)) cells.push(i * c + j);
+  if (!cells.length) return true;
+  const left = new Set(cells), q = [cells[0]];
+  left.delete(cells[0]);
+  while (q.length) {
+    const k = q.pop(), a = (k / c) | 0, b = k % c;
+    for (const [da, db] of D4) {
+      const kk = (a + da) * c + (b + db);
+      if (b + db >= 0 && b + db < c && left.has(kk)) { left.delete(kk); q.push(kk); }
+    }
+  }
+  return left.size === 0;
+}
+
+// Returns { regions, solution } (a full solution of the final layout), or null if the base layout has none.
+function varyAreaSizes(base, r, c, maxSteps) {
+  const empty = Array.from({ length: r }, () => Array(c).fill(0));
+  let solution = fastSolve(base, empty, 1, 60000, true);
+  if (!solution) return null;
+  const countAreas = (g) => { const m = {}; for (const row of g) for (const x of row) m[x] = (m[x] || 0) + 1; return m; };
+  let regs = base, cnt = countAreas(regs), score = areaMixScore(cnt), nextId = Math.max(...base.flat()) + 1;
+  for (let step = 0; step < maxSteps && score > 0.10; step++) {
+    const i = (Math.random() * r) | 0, j = (Math.random() * c) | 0, A = regs[i][j], t = Math.random();
+    const R = regs.map(row => [...row]);
+    const nb = D4.map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < r && b < c && R[a][b] !== A);
+    if (t < 0.45) {
+      if (!nb.length) continue;
+      const [a, b] = nb[(Math.random() * nb.length) | 0], B = R[a][b];
+      if (cnt[A] < 2 || cnt[B] >= 5 || !stillConnected(R, A, i, j, r, c)) continue;
+      R[i][j] = B;
+    } else if (t < 0.75) {
+      if (cnt[A] < 2 || !stillConnected(R, A, i, j, r, c)) continue;
+      R[i][j] = nextId;
+    } else {
+      if (!nb.length) continue;
+      const [a, b] = nb[(Math.random() * nb.length) | 0], B = R[a][b];
+      if (cnt[A] + cnt[B] > 5) continue;
+      for (let x = 0; x < r; x++) for (let y = 0; y < c; y++) if (R[x][y] === A) R[x][y] = B;
+    }
+    const nc = countAreas(R), ns = areaMixScore(nc);
+    if (ns > score + 0.02) continue;
+    const sol = fastSolve(R, empty, 1, 3000, true);
+    if (!sol) continue;
+    regs = R; cnt = nc; score = ns; solution = sol; nextId++;
+  }
+  const map = new Map();
+  let idx = 1;
+  return { regions: regs.map(row => row.map(x => { if (!map.has(x)) map.set(x, idx++); return map.get(x); })), solution };
+}
+
+function createLayout(r, c) {
+  for (let k = 0; k < 6; k++) { const L = varyAreaSizes(createBaseRegions(r, c), r, c, 500); if (L) return L; }
+  return null;
+}
+function createRealisticRegions(r, c) { const L = createLayout(r, c); return L && L.regions; }
+
 function fastSolve(regs, startBoard, limit = 1, maxNodes = 60000, randomize = false) {
   const rows = regs.length, cols = regs[0].length;
   const numRegs = Math.max(...regs.flat());
@@ -291,10 +366,10 @@ function fastSolve(regs, startBoard, limit = 1, maxNodes = 60000, randomize = fa
 function generateRawPuzzle(r, c, diff) {
   let regs = null, solved = null;
   for (let tryGen = 0; tryGen < 40; tryGen++) {
-    regs = createRealisticRegions(r, c);
-    if (!regs) continue;
-    solved = fastSolve(regs, Array.from({ length: r }, () => Array(c).fill(0)), 1, 60000, true);
-    if (solved) break;
+    const L = createLayout(r, c);
+    if (!L) continue;
+    regs = L.regions; solved = L.solution;
+    break;
   }
   if (!regs || !solved) return null;
   const givens = solved.map(row => [...row]);
@@ -308,7 +383,7 @@ function generateRawPuzzle(r, c, diff) {
     if (clues <= minClues) break;
     const backup = givens[rr][cc];
     givens[rr][cc] = 0;
-    if (fastSolve(regs, givens, 2, 15000, false) === 1) clues--; else givens[rr][cc] = backup;
+    if (fastSolve(regs, givens, 2, 3000, false) === 1) clues--; else givens[rr][cc] = backup;
   }
   return { rows: r, cols: c, regions: regs, givens, solution: solved };
 }
@@ -358,4 +433,4 @@ function makePuzzle(r, c, diff) {
   }
   return best;
 }
-if (typeof module !== 'undefined') module.exports = { shuffle, createRealisticRegions, fastSolve, generateRawPuzzle, makePuzzle };
+if (typeof module !== 'undefined') module.exports = { createBaseRegions, shuffle, createRealisticRegions, fastSolve, generateRawPuzzle, makePuzzle };

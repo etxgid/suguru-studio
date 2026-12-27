@@ -73,7 +73,7 @@ function check(label, p) {
 function mistakeTests(p) {
   const m = Engine.createModel(p.regions, p.rows, p.cols), sol = Int8Array.from(p.solution.flat());
   const vals = Int8Array.from(p.values.flat());
-  const i = vals.findIndex(v => v === 0); if (i < 0) return;
+  const i = vals.findIndex((v, k) => v === 0 && m.size[m.regionOf[k]] > 1); if (i < 0) return; // a 1-cell area has no 'other digit'
   const bad = (sol[i] % m.size[m.regionOf[i]]) + 1; // some other digit
   vals[i] = bad;
   const cand = Engine.candidates(m, vals, null);
