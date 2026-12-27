@@ -11,7 +11,7 @@ function fitBoard() {
   let cs = cap;
   if (pa && pa.clientWidth) {
     const gutter = window.innerWidth <= 640 ? 18 : 22;
-    cs = Math.min(cap, Math.floor((pa.clientWidth - gutter - 8 - 6) / B.cols));
+    cs = Math.min(cap, Math.floor((pa.clientWidth - gutter - 8 - 4) / B.cols));
   }
   const byHeight = Math.floor((window.innerHeight - 330) / B.rows);
   if (byHeight >= 34) cs = Math.min(cs, byHeight);
