@@ -116,10 +116,10 @@ const TIER_NAMES = { sv: { easy: 'Lätt', medium: 'Medel', hard: 'Svår' }, en: 
 
 // ---- Print dialog texts ----
 const PR_T = {
-  en: { title: 'Print puzzles', pages: 'Pages (6 puzzles each)', size: 'Size', diff: 'Difficulty', sol: 'Include solution pages', gen: 'Create puzzles', print: 'Print', close: 'Close',
+  en: { title: 'Print puzzles', pages: 'Pages (6 puzzles each)', size: 'Size', diff: 'Difficulty', sol: 'Include solution pages', cand: 'Pencil in all candidates', gen: 'Create puzzles', print: 'Print', close: 'Close',
         busy: (i, n) => `Creating puzzle ${i} of ${n}...`, ready: (n) => `${n} puzzles ready. Check the preview, then press Print.`, sheet: 'Puzzle', solPage: 'Solutions', page: 'Page',
         hint: 'Tip: choose A4, portrait, and scale 100% in the print dialog.' },
-  sv: { title: 'Skriv ut pussel', pages: 'Sidor (6 pussel per sida)', size: 'Storlek', diff: 'Svårighet', sol: 'Ta med lösningssidor', gen: 'Skapa pussel', print: 'Skriv ut', close: 'Stäng',
+  sv: { title: 'Skriv ut pussel', pages: 'Sidor (6 pussel per sida)', size: 'Storlek', diff: 'Svårighet', sol: 'Ta med lösningssidor', cand: 'Förifyll alla kandidater', gen: 'Skapa pussel', print: 'Skriv ut', close: 'Stäng',
         busy: (i, n) => `Skapar pussel ${i} av ${n}...`, ready: (n) => `${n} pussel klara. Titta på förhandsvisningen och tryck sedan på Skriv ut.`, sheet: 'Pussel', solPage: 'Lösningar', page: 'Sida',
         hint: 'Tips: välj A4, stående och skala 100 % i utskriftsdialogen.' }
 };
