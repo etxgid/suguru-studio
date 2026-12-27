@@ -41,11 +41,12 @@ async function createPrintPuzzles(n, size, diff, onProgress) {
 
 function puzzleSvg(p, showSolution) {
   const cs = 10, W = p.cols * cs, H = p.rows * cs, pad = 0.6;
-  let thin = '', thick = '', txt = '';
+  if (!p.colors) deriveRegions(p);
+  let fills = '', thin = '', thick = '', txt = '';
   for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
     const x = c * cs, y = r * cs, id = p.regions[r][c];
     const right = c === p.cols - 1 || p.regions[r][c + 1] !== id, bottom = r === p.rows - 1 || p.regions[r + 1][c] !== id;
-    const left = c === 0, top = r === 0;
+    fills += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${PALETTE[p.colors.get(id)]}"/>`;
     if (c < p.cols - 1 && !right) thin += `M${x + cs} ${y}V${y + cs}`;
     if (r < p.rows - 1 && !bottom) thin += `M${x} ${y + cs}H${x + cs}`;
     if (right && c < p.cols - 1) thick += `M${x + cs} ${y}V${y + cs}`;
@@ -55,7 +56,7 @@ function puzzleSvg(p, showSolution) {
     else if (showSolution) txt += `<text x="${x + cs / 2}" y="${y + cs / 2 + 3.3}" fill="#6b7280">${p.solution[r][c]}</text>`;
   }
   return `<svg viewBox="${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Arial,sans-serif" font-size="6.4" text-anchor="middle">
-    <path d="${thin}" stroke="#9ca3af" stroke-width="0.25" fill="none"/><path d="${thick}" stroke="#000" stroke-width="0.9" fill="none" stroke-linecap="square"/>
+    ${fills}<path d="${thin}" stroke="#9ca3af" stroke-width="0.25" fill="none"/><path d="${thick}" stroke="#000" stroke-width="0.9" fill="none" stroke-linecap="square"/>
     <rect x="0" y="0" width="${W}" height="${H}" stroke="#000" stroke-width="1.2" fill="none"/>${txt}</svg>`;
 }
 
