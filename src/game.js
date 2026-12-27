@@ -98,6 +98,18 @@ function restore(sn) {
   S.manualOut = new Set(sn.manualOut);
   S.proven = sn.proven ? { key: sn.proven.key, sig: sn.proven.sig.slice(), mask: sn.proven.mask.slice() } : null;
 }
+// Compact form of the undo/redo lists for autosave (the "proven" cache is dropped; it is recomputed on demand).
+const SAVED_STEPS = 100;
+function packSnap(sn) {
+  return { v: sn.values.map(row => row.join('')).join('|'), n: sn.notes.map(row => row.map(a => a.reduce((m, d) => m | (1 << d), 0)).join(',')).join('|'),
+           m: sn.manualOut, a: sn.autofill ? 1 : 0 };
+}
+function unpackSnap(o, rows, cols) {
+  const v = o.v.split('|').map(r => r.split('').map(Number)), n = o.n.split('|').map(r => r.split(',').map(Number));
+  if (v.length !== rows || n.length !== rows || v.some(r => r.length !== cols) || n.some(r => r.length !== cols)) throw new Error('bad undo');
+  return { values: v, notes: n.map(row => row.map(m => { const a = []; for (let d = 1; d <= 9; d++) if (m & (1 << d)) a.push(d); return a; })),
+           manualOut: Array.isArray(o.m) ? o.m : [], autofill: !!o.a, proven: null };
+}
 function pushUndo() { S.undo.push(snapshot()); if (S.undo.length > 200) S.undo.shift(); S.redo = []; }
 function undo() { if (!S.undo.length) return; S.redo.push(snapshot()); restore(S.undo.pop()); S.hintCell = null; say('undid'); commit(); }
 function redo() { if (!S.redo.length) return; S.undo.push(snapshot()); restore(S.redo.pop()); S.hintCell = null; say('redid'); commit(); }
@@ -208,7 +220,8 @@ function saveNow() {
         v: SAVE_VERSION, rows: S.rows, cols: S.cols, regions: S.regions, givens: S.givens, solution: S.solution, tier: S.tier,
         values: S.values, notes: S.notes.map(row => row.map(s => [...s])), manualOut: [...S.manualOut],
         proven: S.proven ? { key: S.proven.key, sig: [...S.proven.sig], mask: [...S.proven.mask] } : null,
-        autofill: S.autofill, pencil: S.pencil
+        autofill: S.autofill, pencil: S.pencil,
+        undo: S.undo.slice(-SAVED_STEPS).map(packSnap), redo: S.redo.slice(-SAVED_STEPS).map(packSnap)
       }));
     }
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ lang: S.lang, hintStyle: S.hintStyle, inputOrder: S.inputOrder, autoPrune: S.autoPrune, highlight: S.highlight, errMode: S.errMode, size: S.size, diff: S.diff }));
@@ -239,6 +252,10 @@ function loadSavedGame() {
     if (d.proven && d.proven.sig && d.proven.sig.length === S.rows * S.cols) S.proven = { key: d.proven.key, sig: Int8Array.from(d.proven.sig), mask: Uint16Array.from(d.proven.mask) };
     S.autofill = !!d.autofill; S.pencil = !!d.pencil;
     S.complete = isComplete();
+    try {   // games saved by older versions have no lists: Ångra then simply starts empty
+      if (Array.isArray(d.undo)) S.undo = d.undo.map(o => unpackSnap(o, S.rows, S.cols));
+      if (Array.isArray(d.redo)) S.redo = d.redo.map(o => unpackSnap(o, S.rows, S.cols));
+    } catch (e) { S.undo = []; S.redo = []; }
     return true;
   } catch (e) { return false; }
 }
