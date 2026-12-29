@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tectonic / Suguru Studio v12.16</title>
+<title>Tectonic / Suguru Studio v12.17</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" href="icons/icon-192.png">
@@ -357,13 +357,15 @@
 
   .grid.creating { touch-action: none; }
 
+  .cell.draw-act { filter: brightness(0.93) saturate(1.5); }
+
 </style>
 </head>
 <body>
 <div id="banner" class="banner" role="status"><span id="bannerText"></span><button id="bannerBtn"></button></div>
 <div class="container">
   <header>
-    <h1>Tectonic / Suguru Studio <small class="ver">v12.16</small></h1>
+    <h1>Tectonic / Suguru Studio <small class="ver">v12.17</small></h1>
     <div class="tabs">
       <label><span data-i="language"></span> <select id="langSel"><option value="sv">Svenska</option><option value="en">English</option></select></label>
       <button id="tabPlay" class="active-tab" data-i="tabPlay"></button>
@@ -384,6 +386,7 @@
     <label><span data-i="rowsLbl"></span> <input type="number" id="inRows" value="9" min="3" max="15"></label>
     <label><span data-i="colsLbl"></span> <input type="number" id="inCols" value="9" min="3" max="15"></label>
     <button id="btnBlank" data-i="blankGrid"></button>
+    <button id="btnDrawUndo" data-i="drawUndo"></button>
     <button id="btnRegion" data-i="newRegion"></button>
     <button id="btnPlayCustom" class="primary" data-i="playThis"></button>
   </div>
@@ -453,7 +456,7 @@
     <button id="btnImport" data-i="loadCode"></button>
   </div>
   </details>
-  <div class="ver-foot">Version v12.16 · build 2026-12-27 14:27 UTC</div>
+  <div class="ver-foot">Version v12.17 · build 2026-12-29 10:11 UTC</div>
 </div>
 <script>
 /* SuguruEngine: explainable logical solver for Suguru / Tectonic.
@@ -1707,7 +1710,7 @@ const I18N = {
     blankGrid: 'Nytt tomt rutnät', newRegion: '+ Nytt område', playThis: 'Spela detta pussel', exportCode: 'Exportera sparkod', loadCode: 'Läs in kod',
     codePh: 'Klistra in sparkod här för att läsa in ett pussel...', candTip: 'Klicka för att ta bort kandidaten', clearTip: 'Rensa ruta och kandidater',
     pruneAf: 'På: dina siffror tar bort små siffror automatiskt. Av: små siffror räknas bara från de givna siffrorna och du tar bort resten själv.', pruneTip: 'Ta bort en siffra från grannarnas och områdets anteckningar när du sätter den',
-    instrCreate: 'Välj rutnätets storlek, klicka eller dra över rutor för att rita områden, klicka på <b>+ Nytt område</b> för nästa område och skriv in eventuella startsiffror från ditt papper.',
+    instrCreate: 'Välj rutnätets storlek, dra över rutor för att rita ett område (högst 9 rutor, sammanhängande), tryck <b>+ Nytt område</b> för nästa. Klicka på ett färdigt område för att ändra det: dra över grå rutor för att utöka, eller börja i en ruta i det valda området och dra för att ta bort rutor och skriv in eventuella startsiffror från ditt papper.',
     instrDigit: '<b>Siffra först:</b> Välj en siffra (1–N eller ⌫) på knappsatsen eller tangentbordet. Ingen ruta ändras förrän du klickar på en ruta. Håll <b>Shift</b> medan du klickar (eller slå på <b>Kandidatläge</b>) för små anteckningar.',
     instrCell: '<b>Ruta först:</b> Klicka på en ruta för att markera den (inget ändras förrän du väljer en siffra) och tryck sedan på <b>1–N</b>. Håll <b>Shift + 1–N</b> (eller tryck <b>P</b>) för små anteckningar.',
     ready: 'Klar.', digitFirstOn: (d) => `Siffra först: aktiv siffra är ${d === 0 ? 'Radera (⌫)' : d}. Klicka på rutor för att sätta den, eller välj en annan siffra nedan.`,
@@ -1720,7 +1723,13 @@ const I18N = {
     techEasy: 'löses med bara ensamma kandidater', techMedium: 'kräver grannelimination', techHard: 'kräver par eller trior',
     noUnique: 'Rättning och facit kan inte användas eftersom pusslet saknar verifierad unik lösning.',
     revealed: (r, c, d) => `Visade svaret: ${d} på rad ${r}, kolumn ${c}.`, corrected: (r, c, d) => `Rättade rad ${r}, kolumn ${c} till ${d}.`,
-    complete: 'Brädet är redan komplett!', blank: (r, c) => `Skapade tomt ${r}×${c}-rutnät. Dra över rutor för att rita område 1 och klicka sedan på "+ Nytt område".`,
+    complete: 'Brädet är redan komplett!', blank: (r, c) => `Skapade tomt ${r}×${c}-rutnät. Dra över de grå rutorna för att rita första området och tryck sedan på "+ Nytt område".`,
+    drawUndo: '↶ Ångra ritning',
+    drawEmpty: (n, a, f) => `Område ${n} är tomt. Dra över lediga (grå) rutor för att rita det. ${a} klara områden, ${f} rutor kvar.`,
+    drawDone: (n, k, a, f) => `Område ${n}: ${k} rutor – ritat. ${a} områden klara, ${f} rutor kvar. Tryck "+ Nytt område" för nästa, eller klicka ett annat område för att ändra det.`,
+    drawBig: (n, k) => `Område ${n} har ${k} rutor – högst 9 får ingå. Klicka på en ruta i området och dra för att ta bort rutor.`,
+    drawSplit: (n) => `Område ${n} hänger inte ihop. Alla rutor i ett område måste ligga intill varandra.`,
+    drawFree: (f) => `${f} rutor saknar område (grå). Rita klart alla områden först.`,
     drawing: (n) => `Ritar område ${n}. Klicka eller dra över rutor för att gruppera dem.`,
     customUnverified: 'Eget pussel inläst. Obs: lösaren kunde inte bekräfta en unik lösning ännu (kontrollera områden och ledtrådar), men regelkontrollen fungerar.',
     customOk: 'Eget pussel verifierat! Slå på "Autofyll kandidater" när du vill se små siffror.',
@@ -1760,7 +1769,13 @@ const I18N = {
     techEasy: 'solvable with single candidates only', techMedium: 'needs neighbour elimination', techHard: 'needs pairs or triples',
     noUnique: 'Correcting and revealing are unavailable because this puzzle has no verified unique solution.',
     revealed: (r, c, d) => `Revealed: ${d} at row ${r}, column ${c}.`, corrected: (r, c, d) => `Corrected row ${r}, column ${c} to ${d}.`,
-    complete: 'The board is already complete!', blank: (r, c) => `Created blank ${r}×${c} grid. Drag across cells to draw box 1, then click "+ New Box / Region".`,
+    complete: 'The board is already complete!', blank: (r, c) => `Created blank ${r}×${c} grid. Drag across the grey squares to draw the first box, then click "+ New Box / Region".`,
+    drawUndo: '↶ Undo drawing',
+    drawEmpty: (n, a, f) => `Box ${n} is empty. Drag over free (grey) squares to draw it. ${a} boxes done, ${f} squares left.`,
+    drawDone: (n, k, a, f) => `Box ${n}: ${k} squares - drawn. ${a} boxes done, ${f} squares left. Press "+ New Box" for the next, or click another box to edit it.`,
+    drawBig: (n, k) => `Box ${n} has ${k} squares - at most 9 allowed. Press a square inside it and drag to remove squares.`,
+    drawSplit: (n) => `Box ${n} is not connected. All squares in a box must touch.`,
+    drawFree: (f) => `${f} squares have no box (grey). Finish drawing all boxes first.`,
     drawing: (n) => `Drawing Box #${n}. Click or drag across cells to group them.`,
     customUnverified: 'Custom puzzle loaded. Note: the solver could not confirm a unique solution yet (check boxes/clues), but rule-checking still works.',
     customOk: 'Custom puzzle verified! Toggle "Auto-Fill Candidates" anytime to show small numbers.',
@@ -1849,6 +1864,50 @@ window.addEventListener('resize', () => {
 });
 
 // ---------- build ----------
+function regionColor(B, id) { return id === 0 ? '#f1f5f9' : PALETTE[B.colors.has(id) ? B.colors.get(id) : id % PALETTE.length]; }
+// Create mode: after a change only colours and borders are updated (the grid is not rebuilt, so the page never jumps)
+function restyleDraft() {
+  const B = S.draft; deriveRegions(B);
+  for (let r = 0; r < B.rows; r++) for (let c = 0; c < B.cols; c++) {
+    const el = CELLS[r * B.cols + c], id = B.regions[r][c]; if (!el) continue;
+    el.style.backgroundColor = regionColor(B, id);
+    let b = '';
+    if (id === S.activeRegion) b += ' draw-act';
+    if (r > 0 && B.regions[r - 1][c] !== id) b += ' b-top';
+    if (r < B.rows - 1 && B.regions[r + 1][c] !== id) b += ' b-bottom';
+    if (c > 0 && B.regions[r][c - 1] !== id) b += ' b-left';
+    if (c < B.cols - 1 && B.regions[r][c + 1] !== id) b += ' b-right';
+    el._b = b;
+  }
+}
+// Facts about the drawing: free squares, size of each area, whether each is in one piece
+function draftInfo() {
+  const D = S.draft, sizes = new Map(), seen = new Set(), pieces = new Map(); let free = 0;
+  for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
+    const id = D.regions[r][c]; if (id === 0) { free++; continue; }
+    sizes.set(id, (sizes.get(id) || 0) + 1);
+    const k = r * D.cols + c; if (seen.has(k)) continue;
+    pieces.set(id, (pieces.get(id) || 0) + 1);
+    const st = [[r, c]]; seen.add(k);
+    while (st.length) { const [a, b] = st.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      const x = a + dr, y = b + dc, kk = x * D.cols + y;
+      if (x >= 0 && y >= 0 && x < D.rows && y < D.cols && D.regions[x][y] === id && !seen.has(kk)) { seen.add(kk); st.push([x, y]); } }); }
+  }
+  const ids = [...sizes.keys()].sort((a, b) => a - b);
+  const bad = ids.find(id => sizes.get(id) > 9 || pieces.get(id) > 1);
+  return { free, sizes, pieces, ids, bad, areas: ids.length };
+}
+function drawUndo() {
+  if (S.mode !== 'create' || !S.draftUndo || !S.draftUndo.length) return;
+  S.draft.regions = S.draftUndo.pop(); restyleDraft(); createStatus(); paint();
+}
+function createStatus() {
+  const I = draftInfo(), a = S.activeRegion, n = I.sizes.get(a) || 0, rank = I.ids.indexOf(a) + 1 || I.areas + 1;
+  if (!n) { say('drawEmpty', [rank, I.areas, I.free]); return; }
+  if (n > 9) say('drawBig', [rank, n], 'err');
+  else if (I.pieces.get(a) > 1) say('drawSplit', [rank], 'err');
+  else say('drawDone', [rank, n, I.areas, I.free], 'ok');
+}
 function buildGrid() {
   const B = board(), g = $('grid');
   g.innerHTML = ''; CELLS = [];
@@ -1859,8 +1918,9 @@ function buildGrid() {
     const el = document.createElement('div');
     el.dataset.r = r; el.dataset.c = c;
     const id = B.regions[r][c];
-    el.style.backgroundColor = PALETTE[B.colors.has(id) ? B.colors.get(id) : id % PALETTE.length];
+    el.style.backgroundColor = regionColor(B, id);
     let b = '';
+    if (B === S.draft && id === S.activeRegion) b += ' draw-act';
     if (r > 0 && B.regions[r - 1][c] !== id) b += ' b-top';
     if (r < B.rows - 1 && B.regions[r + 1][c] !== id) b += ' b-bottom';
     if (c > 0 && B.regions[r][c - 1] !== id) b += ' b-left';
@@ -2003,7 +2063,7 @@ function paintChrome() {
   const slv = typeof SOLVER !== 'undefined' && SOLVER.open;
   $('tabPlay').classList.toggle('active-tab', play && !lrn && !slv); $('tabCreate').classList.toggle('active-tab', !play && !lrn && !slv); $('tabLearn').classList.toggle('active-tab', !!lrn); $('tabSolve').classList.toggle('active-tab', !!slv);
   $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
-  $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
+  $('btnDrawUndo').disabled = !(S.draftUndo && S.draftUndo.length); $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);
   const pm = $('btnPencilMode'); pm.textContent = t(S.pencil ? 'pencilOn' : 'pencilOff'); pm.classList.toggle('pencil-active', S.pencil);
   $('btnHint').classList.toggle('hint-active', !!(S.tutor || S.tutorMsg));
@@ -2035,7 +2095,8 @@ function paintChrome() {
     b.classList.toggle('used', play && n !== 0 && used.has(n));
   });
   // status line
-  const st = $('status'), msg = t(S.status.key, ...S.status.args);
+  const st = $('status'); st.style.minHeight = S.mode === 'create' ? '3.4em' : '';
+  const msg = t(S.status.key, ...S.status.args);
   if (st.textContent !== msg) st.textContent = msg;
   const wantCls = 'status ' + S.status.type;
   if (!S.status.fresh && st.className.indexOf(wantCls) !== 0) st.className = wantCls;
@@ -2082,7 +2143,12 @@ function digitPress(num, force) {
 function cellPress(r, c, shift, spanN) {
   if (S.mode === 'create') {
     S.selected = { r, c }; S.dragging = true;
-    S.draft.regions[r][c] = S.activeRegion; deriveRegions(S.draft); buildGrid(); paint(); return;
+    const id = S.draft.regions[r][c];
+    (S.draftUndo = S.draftUndo || []).push(copy2(S.draft.regions)); if (S.draftUndo.length > 100) S.draftUndo.shift();
+    if (id === 0) { S.stroke = 'paint'; S.draft.regions[r][c] = S.activeRegion; }
+    else if (id === S.activeRegion) { S.stroke = 'erase'; S.draft.regions[r][c] = 0; }
+    else { S.activeRegion = id; S.stroke = 'paint'; }
+    restyleDraft(); paint(); createStatus(); paint(); return;
   }
   if (S.inputOrder === 'digit-first') {
     S.selected = null;
@@ -2121,9 +2187,13 @@ function wireInput() {
     const target = document.elementFromPoint(e.clientX, e.clientY), el = target ? target.closest('.cell') : null;
     if (!el) return;
     const r = +el.dataset.r, c = +el.dataset.c;
-    if (S.draft.regions[r][c] !== S.activeRegion) { S.draft.regions[r][c] = S.activeRegion; S.selected = { r, c }; deriveRegions(S.draft); buildGrid(); paint(); }
+    const D = S.draft, id = D.regions[r][c];
+    if (S.stroke === 'paint' && id === 0) D.regions[r][c] = S.activeRegion;
+    else if (S.stroke === 'erase' && id === S.activeRegion) D.regions[r][c] = 0;
+    else return;
+    S.selected = { r, c }; restyleDraft(); paint();
   });
-  const up = () => { S.dragging = false; };
+  const up = () => { if (S.dragging && S.mode === 'create') { S.dragging = false; createStatus(); paint(); } S.dragging = false; };
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 
   window.addEventListener('keydown', (e) => {
@@ -2231,7 +2301,8 @@ function enterCreate() {
   blankDraft(S.rows, S.cols);
 }
 function blankDraft(r, c) {
-  S.draft = { rows: r, cols: c, regions: grid2(r, c, (ri, ci) => ri * c + ci + 1), givens: grid2(r, c, () => 0), values: null, sizes: new Map(), colors: new Map() };
+  S.draftUndo = [];
+  S.draft = { rows: r, cols: c, regions: grid2(r, c, () => 0), givens: grid2(r, c, () => 0), values: null, sizes: new Map(), colors: new Map() };
   deriveRegions(S.draft); S.activeRegion = 1; S.selected = null;
   buildGrid(); buildNumpad(); say('blank', [r, c]); paint();
 }
@@ -2241,6 +2312,9 @@ function backToPlay() {
   buildGrid(); buildNumpad(); say('ready'); commit();
 }
 function playCustom() {
+  const I = draftInfo();
+  if (I.free) { sayNow('drawFree', [I.free], 'err'); return; }
+  if (I.bad) { S.activeRegion = I.bad; restyleDraft(); paint(); createStatus(); S.status.fresh = true; paint(); return; }
   const D = S.draft, idMap = new Map(); let n = 1;
   const regs = D.regions.map(row => row.map(id => { if (!idMap.has(id)) idMap.set(id, n++); return idMap.get(id); }));
   const sizes = {}; regs.flat().forEach(id => sizes[id] = (sizes[id] || 0) + 1);
@@ -2899,8 +2973,10 @@ function wireControls() {
     blankDraft(r, c);
   };
   $('btnRegion').onclick = () => {
-    S.activeRegion = Math.max(...S.draft.regions.flat()) + 1; say('drawing', [S.activeRegion]); paint();
+    if (!(draftInfo().sizes.get(S.activeRegion))) { createStatus(); paint(); return; }
+    S.activeRegion = Math.max(...S.draft.regions.flat()) + 1; restyleDraft(); createStatus(); paint();
   };
+  $('btnDrawUndo').onclick = drawUndo;
   $('btnPlayCustom').onclick = playCustom;
   $('btnExport').onclick = () => { $('ioCode').value = exportCode(); sayNow('codeMade'); };
   $('btnImport').onclick = () => {

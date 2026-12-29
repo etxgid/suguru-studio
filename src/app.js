@@ -28,8 +28,10 @@ function wireControls() {
     blankDraft(r, c);
   };
   $('btnRegion').onclick = () => {
-    S.activeRegion = Math.max(...S.draft.regions.flat()) + 1; say('drawing', [S.activeRegion]); paint();
+    if (!(draftInfo().sizes.get(S.activeRegion))) { createStatus(); paint(); return; }
+    S.activeRegion = Math.max(...S.draft.regions.flat()) + 1; restyleDraft(); createStatus(); paint();
   };
+  $('btnDrawUndo').onclick = drawUndo;
   $('btnPlayCustom').onclick = playCustom;
   $('btnExport').onclick = () => { $('ioCode').value = exportCode(); sayNow('codeMade'); };
   $('btnImport').onclick = () => {

@@ -27,6 +27,50 @@ window.addEventListener('resize', () => {
 });
 
 // ---------- build ----------
+function regionColor(B, id) { return id === 0 ? '#f1f5f9' : PALETTE[B.colors.has(id) ? B.colors.get(id) : id % PALETTE.length]; }
+// Create mode: after a change only colours and borders are updated (the grid is not rebuilt, so the page never jumps)
+function restyleDraft() {
+  const B = S.draft; deriveRegions(B);
+  for (let r = 0; r < B.rows; r++) for (let c = 0; c < B.cols; c++) {
+    const el = CELLS[r * B.cols + c], id = B.regions[r][c]; if (!el) continue;
+    el.style.backgroundColor = regionColor(B, id);
+    let b = '';
+    if (id === S.activeRegion) b += ' draw-act';
+    if (r > 0 && B.regions[r - 1][c] !== id) b += ' b-top';
+    if (r < B.rows - 1 && B.regions[r + 1][c] !== id) b += ' b-bottom';
+    if (c > 0 && B.regions[r][c - 1] !== id) b += ' b-left';
+    if (c < B.cols - 1 && B.regions[r][c + 1] !== id) b += ' b-right';
+    el._b = b;
+  }
+}
+// Facts about the drawing: free squares, size of each area, whether each is in one piece
+function draftInfo() {
+  const D = S.draft, sizes = new Map(), seen = new Set(), pieces = new Map(); let free = 0;
+  for (let r = 0; r < D.rows; r++) for (let c = 0; c < D.cols; c++) {
+    const id = D.regions[r][c]; if (id === 0) { free++; continue; }
+    sizes.set(id, (sizes.get(id) || 0) + 1);
+    const k = r * D.cols + c; if (seen.has(k)) continue;
+    pieces.set(id, (pieces.get(id) || 0) + 1);
+    const st = [[r, c]]; seen.add(k);
+    while (st.length) { const [a, b] = st.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      const x = a + dr, y = b + dc, kk = x * D.cols + y;
+      if (x >= 0 && y >= 0 && x < D.rows && y < D.cols && D.regions[x][y] === id && !seen.has(kk)) { seen.add(kk); st.push([x, y]); } }); }
+  }
+  const ids = [...sizes.keys()].sort((a, b) => a - b);
+  const bad = ids.find(id => sizes.get(id) > 9 || pieces.get(id) > 1);
+  return { free, sizes, pieces, ids, bad, areas: ids.length };
+}
+function drawUndo() {
+  if (S.mode !== 'create' || !S.draftUndo || !S.draftUndo.length) return;
+  S.draft.regions = S.draftUndo.pop(); restyleDraft(); createStatus(); paint();
+}
+function createStatus() {
+  const I = draftInfo(), a = S.activeRegion, n = I.sizes.get(a) || 0, rank = I.ids.indexOf(a) + 1 || I.areas + 1;
+  if (!n) { say('drawEmpty', [rank, I.areas, I.free]); return; }
+  if (n > 9) say('drawBig', [rank, n], 'err');
+  else if (I.pieces.get(a) > 1) say('drawSplit', [rank], 'err');
+  else say('drawDone', [rank, n, I.areas, I.free], 'ok');
+}
 function buildGrid() {
   const B = board(), g = $('grid');
   g.innerHTML = ''; CELLS = [];
@@ -37,8 +81,9 @@ function buildGrid() {
     const el = document.createElement('div');
     el.dataset.r = r; el.dataset.c = c;
     const id = B.regions[r][c];
-    el.style.backgroundColor = PALETTE[B.colors.has(id) ? B.colors.get(id) : id % PALETTE.length];
+    el.style.backgroundColor = regionColor(B, id);
     let b = '';
+    if (B === S.draft && id === S.activeRegion) b += ' draw-act';
     if (r > 0 && B.regions[r - 1][c] !== id) b += ' b-top';
     if (r < B.rows - 1 && B.regions[r + 1][c] !== id) b += ' b-bottom';
     if (c > 0 && B.regions[r][c - 1] !== id) b += ' b-left';
@@ -181,7 +226,7 @@ function paintChrome() {
   const slv = typeof SOLVER !== 'undefined' && SOLVER.open;
   $('tabPlay').classList.toggle('active-tab', play && !lrn && !slv); $('tabCreate').classList.toggle('active-tab', !play && !lrn && !slv); $('tabLearn').classList.toggle('active-tab', !!lrn); $('tabSolve').classList.toggle('active-tab', !!slv);
   $('playToolbar').style.display = play ? '' : 'none'; $('quickRow').style.display = play ? '' : 'none'; $('createToolbar').style.display = play ? 'none' : '';
-  $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
+  $('btnDrawUndo').disabled = !(S.draftUndo && S.draftUndo.length); $('btnUndo').disabled = !S.undo.length; $('btnRedo').disabled = !S.redo.length;
   const af = $('btnAutoFill'); af.textContent = t(S.autofill ? 'autofillOn' : 'autofillOff'); af.classList.toggle('autofill-active', S.autofill);
   const pm = $('btnPencilMode'); pm.textContent = t(S.pencil ? 'pencilOn' : 'pencilOff'); pm.classList.toggle('pencil-active', S.pencil);
   $('btnHint').classList.toggle('hint-active', !!(S.tutor || S.tutorMsg));
@@ -213,7 +258,8 @@ function paintChrome() {
     b.classList.toggle('used', play && n !== 0 && used.has(n));
   });
   // status line
-  const st = $('status'), msg = t(S.status.key, ...S.status.args);
+  const st = $('status'); st.style.minHeight = S.mode === 'create' ? '3.4em' : '';
+  const msg = t(S.status.key, ...S.status.args);
   if (st.textContent !== msg) st.textContent = msg;
   const wantCls = 'status ' + S.status.type;
   if (!S.status.fresh && st.className.indexOf(wantCls) !== 0) st.className = wantCls;
@@ -260,7 +306,12 @@ function digitPress(num, force) {
 function cellPress(r, c, shift, spanN) {
   if (S.mode === 'create') {
     S.selected = { r, c }; S.dragging = true;
-    S.draft.regions[r][c] = S.activeRegion; deriveRegions(S.draft); buildGrid(); paint(); return;
+    const id = S.draft.regions[r][c];
+    (S.draftUndo = S.draftUndo || []).push(copy2(S.draft.regions)); if (S.draftUndo.length > 100) S.draftUndo.shift();
+    if (id === 0) { S.stroke = 'paint'; S.draft.regions[r][c] = S.activeRegion; }
+    else if (id === S.activeRegion) { S.stroke = 'erase'; S.draft.regions[r][c] = 0; }
+    else { S.activeRegion = id; S.stroke = 'paint'; }
+    restyleDraft(); paint(); createStatus(); paint(); return;
   }
   if (S.inputOrder === 'digit-first') {
     S.selected = null;
@@ -299,9 +350,13 @@ function wireInput() {
     const target = document.elementFromPoint(e.clientX, e.clientY), el = target ? target.closest('.cell') : null;
     if (!el) return;
     const r = +el.dataset.r, c = +el.dataset.c;
-    if (S.draft.regions[r][c] !== S.activeRegion) { S.draft.regions[r][c] = S.activeRegion; S.selected = { r, c }; deriveRegions(S.draft); buildGrid(); paint(); }
+    const D = S.draft, id = D.regions[r][c];
+    if (S.stroke === 'paint' && id === 0) D.regions[r][c] = S.activeRegion;
+    else if (S.stroke === 'erase' && id === S.activeRegion) D.regions[r][c] = 0;
+    else return;
+    S.selected = { r, c }; restyleDraft(); paint();
   });
-  const up = () => { S.dragging = false; };
+  const up = () => { if (S.dragging && S.mode === 'create') { S.dragging = false; createStatus(); paint(); } S.dragging = false; };
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 
   window.addEventListener('keydown', (e) => {
@@ -409,7 +464,8 @@ function enterCreate() {
   blankDraft(S.rows, S.cols);
 }
 function blankDraft(r, c) {
-  S.draft = { rows: r, cols: c, regions: grid2(r, c, (ri, ci) => ri * c + ci + 1), givens: grid2(r, c, () => 0), values: null, sizes: new Map(), colors: new Map() };
+  S.draftUndo = [];
+  S.draft = { rows: r, cols: c, regions: grid2(r, c, () => 0), givens: grid2(r, c, () => 0), values: null, sizes: new Map(), colors: new Map() };
   deriveRegions(S.draft); S.activeRegion = 1; S.selected = null;
   buildGrid(); buildNumpad(); say('blank', [r, c]); paint();
 }
@@ -419,6 +475,9 @@ function backToPlay() {
   buildGrid(); buildNumpad(); say('ready'); commit();
 }
 function playCustom() {
+  const I = draftInfo();
+  if (I.free) { sayNow('drawFree', [I.free], 'err'); return; }
+  if (I.bad) { S.activeRegion = I.bad; restyleDraft(); paint(); createStatus(); S.status.fresh = true; paint(); return; }
   const D = S.draft, idMap = new Map(); let n = 1;
   const regs = D.regions.map(row => row.map(id => { if (!idMap.has(id)) idMap.set(id, n++); return idMap.get(id); }));
   const sizes = {}; regs.flat().forEach(id => sizes[id] = (sizes[id] || 0) + 1);

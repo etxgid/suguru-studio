@@ -345,3 +345,5 @@
   }
 
   .grid.creating { touch-action: none; }
+
+  .cell.draw-act { filter: brightness(0.93) saturate(1.5); }
