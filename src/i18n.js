@@ -114,14 +114,14 @@ const TUI = {
         stuck: 'I cannot find a step with the techniques I know so far (single candidates, hidden singles, neighbour elimination, pairs and triples). This puzzle may need harder techniques or trial and error.',
         done: 'The board is complete.', stale: 'Board changed, so the hint was closed.', level: 'Level',
         lgFocus: 'Region', lgLook: 'Look here', lgCause: 'Relevant', lgRing: 'Neighbours', lgBlocked: 'Blocked', lgAnswer: 'Answer', lgElim: 'Remove',
-        hs: 'Next hint:', hsAdv: 'most instructive technique', hsSimple: 'easiest technique', hsTip: 'Which step the next hint picks: the easiest one, or the most instructive technique available' },
+        hs: 'Next hint:', hsAdv: 'hardest technique', hsSimple: 'easiest technique', hsTip: 'Which step the next hint picks: the simplest one, or the hardest technique available' },
   sv: { head: '💡 Handledare', more: 'Mer hjälp ▸', back: '◂ Tillbaka',
         close: 'Stäng', apply: 'Gör draget', applyElim: 'Stryk siffror', applyClear: 'Rensa siffra', solo: 'Jag löser själv', reveal: 'Visa svaret direkt',
         card: 'Teknik', when: 'När den används', spot: 'Så känner du igen den', why: 'Varför den fungerar',
         stuck: 'Jag hittar inget nästa steg med teknikerna jag kan. Pusslet kan kräva att du prövar dig fram.',
         done: 'Brädet är komplett.', stale: 'Brädet ändrades, så tipset stängdes.', level: 'Nivå',
         lgFocus: 'Område', lgLook: 'Titta här', lgCause: 'Viktig', lgRing: 'Rör vid', lgBlocked: 'Spärrad', lgAnswer: 'Svar', lgElim: 'Stryk',
-        hs: 'Nästa hint:', hsAdv: 'mest lärorika tekniken', hsSimple: 'lättaste tekniken', hsTip: 'Vilket steg nästa hint väljer: det lättaste, eller den mest lärorika tekniken som finns' }
+        hs: 'Nästa hint:', hsAdv: 'svåraste tekniken', hsSimple: 'enklaste tekniken', hsTip: 'Vilket steg nästa hint väljer: det enklaste, eller den svåraste tekniken som finns' }
 };
 
 const TIER_NAMES = { sv: { easy: 'Lätt', medium: 'Medel', hard: 'Svår' }, en: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } };

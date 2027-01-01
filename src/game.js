@@ -6,7 +6,7 @@ const S = {
   lang: 'sv', mode: 'play',
   rows: 9, cols: 9, regions: [], givens: [], values: [], notes: [], solution: null, tier: 'medium',
   selected: null, activeDigit: null, inputOrder: 'cell-first', pencil: false, autofill: false,
-  autoPrune: true, highlight: true, errMode: 'ask', hintStyle: 'advanced', hintCell: null,
+  autoPrune: true, highlight: true, errMode: 'ask', hintStyle: 'simple', hintCell: null,
   undo: [], redo: [], manualOut: new Set(), proven: null,
   sizes: new Map(), colors: new Map(),
   status: { key: 'ready', args: [], type: 'info' }, mistakes: null, tutor: null, tutorMsg: null,
@@ -224,7 +224,7 @@ function saveNow() {
         undo: S.undo.slice(-SAVED_STEPS).map(packSnap), redo: S.redo.slice(-SAVED_STEPS).map(packSnap)
       }));
     }
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ lang: S.lang, hintStyle: S.hintStyle, inputOrder: S.inputOrder, autoPrune: S.autoPrune, highlight: S.highlight, errMode: S.errMode, size: S.size, diff: S.diff }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ sv: 2, lang: S.lang, hintStyle: S.hintStyle, inputOrder: S.inputOrder, autoPrune: S.autoPrune, highlight: S.highlight, errMode: S.errMode, size: S.size, diff: S.diff }));
   } catch (e) { /* private mode or full storage: the game still works, it just won't be remembered */ }
 }
 function loadSettings() {
@@ -232,7 +232,8 @@ function loadSettings() {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
     if (!s) return;
     if (s.lang === 'sv' || s.lang === 'en') S.lang = s.lang;
-    if (s.hintStyle === 'simple' || s.hintStyle === 'advanced') S.hintStyle = s.hintStyle;
+    // Settings before v12.19 stored the old default ('advanced') without the player choosing it, so it is ignored once.
+    if (s.sv >= 2 && (s.hintStyle === 'simple' || s.hintStyle === 'advanced')) S.hintStyle = s.hintStyle;
     if (s.inputOrder === 'digit-first' || s.inputOrder === 'cell-first') S.inputOrder = s.inputOrder;
     if (typeof s.autoPrune === 'boolean') S.autoPrune = s.autoPrune;
     if (typeof s.highlight === 'boolean') S.highlight = s.highlight;
