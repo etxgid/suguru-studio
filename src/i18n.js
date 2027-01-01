@@ -21,7 +21,7 @@ const I18N = {
     tooBig: (n, s) => `Siffran ${n} är större än områdets storlek (${s}).`, undid: 'Ångrade senaste åtgärden.', redid: 'Gjorde om åtgärden.',
     genFail: 'Kunde inte skapa ett pussel just nu. Tryck på "Nytt slumpat pussel" igen.', creating: 'Skapar pussel...',
     newInfo: (r, c, tier, tech, clues, exact) => `Nytt ${r}×${c}-pussel: ${tier} (${tech}), ${clues} ledtrådar. Går att lösa med logik.${exact ? '' : ' (Närmaste nivå som hittades.)'}`,
-    techEasy: 'löses med bara ensamma kandidater', techMedium: 'kräver grannelimination', techHard: 'kräver par eller trior',
+    techEasy: 'går att lösa med bara enkla steg', techMedium: 'kräver att man strycker med hjälp av grannar', techHard: 'kräver svårare steg med flera rutor på en gång',
     noUnique: 'Rättning och facit kan inte användas eftersom pusslet saknar verifierad unik lösning.',
     revealed: (r, c, d) => `Visade svaret: ${d} på rad ${r}, kolumn ${c}.`, corrected: (r, c, d) => `Rättade rad ${r}, kolumn ${c} till ${d}.`,
     complete: 'Brädet är redan komplett!', blank: (r, c) => `Skapade tomt ${r}×${c}-rutnät. Dra över de grå rutorna för att rita första området och tryck sedan på "+ Nytt område".`,
@@ -116,11 +116,11 @@ const TUI = {
         lgFocus: 'Region', lgLook: 'Look here', lgCause: 'Relevant', lgRing: 'Neighbours', lgBlocked: 'Blocked', lgAnswer: 'Answer', lgElim: 'Remove',
         hs: 'Next hint:', hsAdv: 'most instructive technique', hsSimple: 'easiest technique', hsTip: 'Which step the next hint picks: the easiest one, or the most instructive technique available' },
   sv: { head: '💡 Handledare', more: 'Mer hjälp ▸', back: '◂ Tillbaka',
-        close: 'Stäng', apply: 'Gör draget', applyElim: 'Stryk kandidater', applyClear: 'Rensa siffra', solo: 'Jag löser själv', reveal: 'Visa svaret direkt',
+        close: 'Stäng', apply: 'Gör draget', applyElim: 'Stryk siffror', applyClear: 'Rensa siffra', solo: 'Jag löser själv', reveal: 'Visa svaret direkt',
         card: 'Teknik', when: 'När den används', spot: 'Så känner du igen den', why: 'Varför den fungerar',
-        stuck: 'Jag hittar inget steg med teknikerna jag kan hittills (ensam kandidat, dold ensam, grannelimination, par och trior). Pusslet kan kräva svårare tekniker eller prövning.',
+        stuck: 'Jag hittar inget nästa steg med teknikerna jag kan. Pusslet kan kräva att du prövar dig fram.',
         done: 'Brädet är komplett.', stale: 'Brädet ändrades, så tipset stängdes.', level: 'Nivå',
-        lgFocus: 'Område', lgLook: 'Titta här', lgCause: 'Relevant', lgRing: 'Grannar', lgBlocked: 'Blockerad', lgAnswer: 'Svar', lgElim: 'Stryk',
+        lgFocus: 'Område', lgLook: 'Titta här', lgCause: 'Viktig', lgRing: 'Rör vid', lgBlocked: 'Spärrad', lgAnswer: 'Svar', lgElim: 'Stryk',
         hs: 'Nästa hint:', hsAdv: 'mest lärorika tekniken', hsSimple: 'lättaste tekniken', hsTip: 'Vilket steg nästa hint väljer: det lättaste, eller den mest lärorika tekniken som finns' }
 };
 

@@ -7,8 +7,8 @@ const LT = {
     ex: 'Exempel', size: 'rutnät', when: 'När den används', spot: 'Så känner du igen den', why: 'Varför den fungerar',
     noex: 'Inget exempel just nu.', tryit: 'Öva i spelet', tryTip: 'Tryck på Hint när du kör fast. Hjälpen nämner tekniken vid namn.',
     lv: { easy: 'Lätt', medium: 'Medel', hard: 'Svår' },
-    notes: 'Små siffror är kandidater: siffror som ännu kan stå i rutan. Röda överstrukna siffror kan strykas. Gröna siffror är svaret.',
-    lg: [['focus', 'rgba(251,191,36,0.4)', 'Område'], ['look', '#f59e0b', 'Titta här'], ['cause', '#2563eb', 'Relevant'], ['blocked', '#94a3b8', 'Blockerad'], ['answer', '#22c55e', 'Svar'], ['elim', '#ef4444', 'Stryk']],
+    notes: 'De små siffrorna i en ruta är de som ännu kan stå där. Röda överstrukna siffror kan strykas. Gröna siffror är svaret.',
+    lg: [['focus', 'rgba(251,191,36,0.4)', 'Område'], ['look', '#f59e0b', 'Titta här'], ['cause', '#2563eb', 'Viktig'], ['blocked', '#94a3b8', 'Spärrad'], ['answer', '#22c55e', 'Svar'], ['elim', '#ef4444', 'Stryk']],
     learnMore: 'Läs om tekniken ▸'
   },
   en: {

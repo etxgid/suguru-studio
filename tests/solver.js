@@ -26,7 +26,7 @@ const ok = (c, l, x) => { checks++; if (!c) { fails++; console.log('FAIL', l, x 
     // step forward to the end, check each step shows a move and text
     let bad = 0, techs = new Set();
     for (let i = 0; i < n; i++) {
-      const t = await p.innerText('#solverPage .exside'); if (!/Resonemang/.test(t) || !/Draget/.test(t)) bad++;
+      const t = await p.innerText('#solverPage .exside'); if (!/Så tänker du/.test(t) || !/Så gör du/.test(t)) bad++;
       techs.add(await p.evaluate(() => SOLVER.data.steps[SOLVER.idx].tech));
       if (i === 0 && shots) await p.screenshot({ path: shots + '/solver-' + size + '-step1.png' });
       await p.click('#solverPage .solver-btns .primary');

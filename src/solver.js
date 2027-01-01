@@ -5,7 +5,7 @@ const SV = {
     title: 'Steg-för-steg-lösare', intro: 'Lösaren löser pusslet med samma tekniker som hjälpen i spelet och visar ett steg i taget. Använd <b>Nästa</b> och <b>Bakåt</b>, eller dra i reglaget. Ditt pågående spel ändras inte.',
     srcLbl: 'Utgå från:', srcPuzzle: 'Pusslets ledtrådar', srcNow: 'Mina siffror just nu', srcDraft: 'Pusslet i Skapa-läget',
     first: '⏮ Början', back: '◂ Bakåt', next: 'Nästa ▸', play: '▶ Spela', pause: '⏸ Paus', sum: 'Sammanfattning', sumHide: 'Dölj sammanfattning', stepWord: 'Steg', of: 'av',
-    idea: 'Resonemang', move: 'Draget', done: 'Klart! Pusslet är löst.', doneN: (n) => `Klart! Pusslet löstes i ${n} steg.`,
+    idea: 'Så tänker du', move: 'Så gör du', done: 'Klart! Pusslet är löst.', doneN: (n) => `Klart! Pusslet löstes i ${n} steg.`,
     stuck: (n) => `Logiken tar slut här: ${n} rutor återstår och inga av teknikerna hittar något mer.`,
     rest: 'Visa facit för resten', restHide: 'Dölj facit', restNote: 'Grå siffror är facit för rutorna som logiken inte nådde.',
     noEmpty: 'Det finns inget att lösa: alla rutor är redan ifyllda.', none: 'Pusslet har ingen lösning. Kontrollera områden och siffror.',
@@ -13,7 +13,7 @@ const SV = {
     multi: 'Obs: pusslet har fler än en lösning. Lösaren visar bara vad som går att dra med säkerhet.',
     sumHead: 'Sammanfattning', sumSteps: 'Antal steg', sumHard: 'Svåraste tekniken', sumGrade: 'Bedömd svårighet', sumBy: 'Steg per teknik',
     lv: { easy: 'Lätt', medium: 'Medel', hard: 'Svår' }, learn: 'Läs om tekniken ▸', startAt: 'Start',
-    legend: [['focus', 'rgba(251,191,36,0.4)', 'Område'], ['look', '#f59e0b', 'Titta här'], ['cause', '#2563eb', 'Relevant'], ['blocked', '#94a3b8', 'Blockerad'], ['answer', '#22c55e', 'Svar'], ['elim', '#ef4444', 'Stryk']]
+    legend: [['focus', 'rgba(251,191,36,0.4)', 'Område'], ['look', '#f59e0b', 'Titta här'], ['cause', '#2563eb', 'Viktig'], ['blocked', '#94a3b8', 'Spärrad'], ['answer', '#22c55e', 'Svar'], ['elim', '#ef4444', 'Stryk']]
   },
   en: {
     title: 'Step-by-step solver', intro: 'The solver solves the puzzle with the same techniques as the hints in the game and shows one step at a time. Use <b>Next</b> and <b>Back</b>, or drag the slider. Your game in progress is not changed.',
